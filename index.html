@@ -2,9 +2,16 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>Kas X-4 — SMA Mater Dei</title>
+    <title>Kas @tenfour.crew</title>
+    
+    <!-- Favicon SVG Inline -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26'%3E10.4%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='800' font-size='76'%3E10.4%3C/text%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kas 10.4">
     
     <!-- PWA Manifest Dinamis -->
     <link rel="manifest" id="pwa-manifest">
@@ -49,19 +56,25 @@
             --border-table: #334155;
             --border-card: #1e293b;
         }
-        body {
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
             background-color: var(--bg-main);
             color: var(--text-main);
             font-family: 'Inter', sans-serif;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
+        * {
+            box-sizing: border-box;
+        }
         .card-surface { background-color: var(--bg-card); border: 1px solid var(--border-card); }
         .sub-surface { background-color: var(--bg-sub); }
         .kas-table { border-collapse: collapse; width: 100%; }
         .kas-table th, .kas-table td { border: 1px solid var(--border-table); }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
@@ -73,22 +86,22 @@
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-500 mb-2">FAILED TO LOAD / OFFLINE</h2>
         <p id="offline-reason" class="text-slate-400 text-sm max-w-md mb-6">
-            Gagal menyinkronkan data dengan Google Sheets. Periksa koneksi internet kamu lalu muat ulang.
+            Gagal menyinkronkan data dengan Google Sheets. Periksa koneksi internet kamu lalu muat ulang halaman.
         </p>
-        <button onclick="window.location.reload()" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-lg transition flex items-center gap-2">
+        <button onclick="window.location.reload()" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition flex items-center gap-2">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span>Refresh Halaman</span>
         </button>
     </div>
 
     <!-- LOADING SYNC INDICATOR -->
-    <div id="sync-banner" class="hidden fixed top-16 left-0 right-0 z-30 bg-emerald-600 text-white text-[11px] font-bold py-1.5 px-4 text-center shadow-md flex items-center justify-center gap-2">
+    <div id="sync-banner" class="hidden fixed top-14 sm:top-16 left-0 right-0 z-30 bg-emerald-600 text-white text-[11px] font-bold py-1.5 px-4 text-center shadow-md flex items-center justify-center gap-2">
         <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
         <span id="sync-banner-text">Menyinkronkan dengan Google Sheets...</span>
     </div>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- CUSTOM CONFIRMATION MODAL -->
     <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -99,8 +112,70 @@
             </div>
             <p id="confirm-message" class="text-sm text-[var(--text-muted)]">Apakah Anda yakin?</p>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl text-xs font-semibold sub-surface">Batal</button>
+                <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl text-xs font-semibold sub-surface hover:opacity-80">Batal</button>
                 <button onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PATCH NOTE (KHUSUS ADMIN) -->
+    <div id="patch-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closePatchModal()">
+        <div class="card-surface rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[var(--border-table)] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-400 text-xs font-bold border border-blue-500/30">v12.1</span>
+                    <h3 class="font-bold text-base">Admin Patch Notes & Changelog</h3>
+                </div>
+                <button onclick="closePatchModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-4 text-xs text-[var(--text-muted)] leading-relaxed">
+                <div class="p-3.5 rounded-xl sub-surface border border-[var(--border-table)] space-y-1.5">
+                    <p class="font-bold text-emerald-400 text-sm">Update v12.1 (Perbaikan Tab Input & Stabilitas)</p>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li><strong>Perbaikan Tab Input:</strong> Fokus input tidak lagi hilang saat mengetik angka absen atau nominal, serta navigasi <code>Enter</code> antar kolom berjalan mulus.</li>
+                        <li><strong>Kompresi Bukti Nota Otomatis:</strong> Foto nota pengeluaran otomatis dikompresi ke ukuran efisien agar aman disimpan di Google Sheets.</li>
+                        <li><strong>Sinkronisasi Aman:</strong> Semua fungsi kalkulasi matriks, denda, pengeluaran, dan ekspor Excel dipulihkan penuh tanpa potongan kode.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="flex justify-end pt-1">
+                <button onclick="closePatchModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TUTORIAL / PANDUAN AKSES DATA & INSTALL APP -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeTutorialModal()">
+        <div class="card-surface rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[var(--border-table)] pb-3">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-emerald-500"></i>
+                    <span>Panduan Akses Data & Install App</span>
+                </h3>
+                <button onclick="closeTutorialModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs text-[var(--text-muted)] leading-relaxed">
+                <div class="p-3 rounded-xl sub-surface border border-[var(--border-table)] space-y-1">
+                    <p class="font-bold text-emerald-400">1. Install Sebagai Aplikasi (HP & Laptop)</p>
+                    <p>Klik tombol <strong>Install App</strong> di header atau gunakan fitur <em>Add to Home Screen / Install App</em> pada browser kamu.</p>
+                </div>
+                <div class="p-3 rounded-xl sub-surface border border-[var(--border-table)] space-y-1">
+                    <p class="font-bold text-[var(--text-main)]">2. Portal Cek Mandiri Siswa</p>
+                    <p>Ketik <strong>nomor absen (1-28)</strong> atau <strong>nama panggilan</strong> untuk melihat status kas mingguan, tanggal bayar, tunggakan, dan catatan denda.</p>
+                </div>
+                <div class="p-3 rounded-xl sub-surface border border-[var(--border-table)] space-y-1">
+                    <p class="font-bold text-[var(--text-main)]">3. Membaca Matriks Keuangan</p>
+                    <p>• <span class="text-blue-400 font-bold">Biru</span>: Minggu aktif berjalan.<br>
+                    • <span class="text-emerald-500 font-bold">✓</span>: Lunas Rp 5.000 beserta tanggal bayar (<code>dd/mm</code>).<br>
+                    • <span class="text-amber-500 font-bold">Kuning</span>: Pembayaran sebagian (&lt; Rp 5.000).</p>
+                </div>
+            </div>
+            <div class="flex justify-end pt-1">
+                <button onclick="closeTutorialModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mengerti</button>
             </div>
         </div>
     </div>
@@ -120,7 +195,7 @@
             <form onsubmit="handleAdminLogin(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Email Admin Terdaftar</label>
-                    <input type="email" id="admin-email-input" placeholder="example@gmail.com" required class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
+                    <input type="email" id="admin-email-input" placeholder="example@gmail.com" required onkeydown="handleInputEnter(event, 'admin-pin-input')" class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">PIN Akses Bendahara</label>
@@ -128,13 +203,38 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl text-xs font-semibold sub-surface">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Masuk</button>
+                    <button type="submit" id="btn-submit-login" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Masuk</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL EDIT TRANSAKSI -->
+    <!-- MODAL PREVIEW BUKTI NOTA -->
+    <div id="nota-preview-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeNotaModal()">
+        <div class="card-surface rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-[var(--border-table)] pb-2.5">
+                <h3 class="font-bold text-sm flex items-center gap-2 truncate pr-2">
+                    <i data-lucide="receipt" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                    <span id="nota-modal-title" class="truncate">Bukti Nota Transaksi</span>
+                </h3>
+                <button onclick="closeNotaModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center max-h-[60vh]">
+                <img id="nota-modal-img" src="" alt="Bukti Nota" class="max-w-full max-h-[60vh] object-contain">
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                <span id="nota-modal-date" class="text-xs text-[var(--text-muted)]"></span>
+                <a id="nota-modal-download" href="#" download="Bukti_Nota.jpg" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download Nota</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT TRANSAKSI (TAB 4) -->
     <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="card-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-[var(--border-table)] pb-3">
@@ -151,11 +251,11 @@
                 <input type="hidden" id="edit-tx-source">
                 <div>
                     <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Tanggal Setor / Transaksi</label>
-                    <input type="date" id="edit-tx-date" required class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none">
+                    <input type="date" id="edit-tx-date" required onkeydown="handleInputEnter(event, 'edit-tx-desc')" class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Keterangan / Alasan</label>
-                    <input type="text" id="edit-tx-desc" required class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none">
+                    <input type="text" id="edit-tx-desc" required onkeydown="handleInputEnter(event, 'edit-tx-amount')" class="w-full px-3 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Nominal (Rp)</label>
@@ -163,62 +263,75 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold sub-surface">Batal</button>
-                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Simpan ke Cloud</button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Simpan ke Google Sheets</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- HEADER STICKY -->
-    <header class="sticky top-0 z-40 card-surface border-b border-[var(--border-table)] backdrop-blur-md bg-opacity-90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md">
-                    X-4
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">Kas X-4</h1>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">Online</span>
+    <header class="sticky top-0 z-40 card-surface border-b border-[var(--border-table)] backdrop-blur-md bg-opacity-95 w-full">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <a href="https://www.instagram.com/tenfour.crew/" target="_blank" rel="noopener noreferrer" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-extrabold text-[11px] sm:text-xs shadow-md hover:scale-105 transition">
+                    10.4
+                </a>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1 sm:gap-1.5">
+                        <a href="https://www.instagram.com/tenfour.crew/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-xs sm:text-lg tracking-tight leading-none hover:text-emerald-400 transition truncate">
+                            Kas @tenfour.crew
+                        </a>
+                        <button onclick="handleVersionClick()" id="version-badge" title="Versi Aplikasi" class="shrink-0 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 transition">
+                            v12.1
+                        </button>
                     </div>
-                    <p class="text-[11px] text-[var(--text-muted)] hidden sm:block mt-0.5">SMA Mater Dei • Google Sheets Live</p>
+                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] hidden sm:block mt-0.5">Rekap Keuangan & Kas Kelas • Live Sync</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="fetchFromGAS(true)" title="Klik untuk sinkronisasi ulang" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-[11px] font-bold tracking-wide cursor-pointer hover:bg-emerald-500/20 transition">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>ONLINE</span>
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button onclick="triggerInstallApp()" id="install-app-btn" title="Install sebagai Aplikasi" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-600/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white text-[10px] sm:text-[11px] font-bold transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Install App</span>
                 </button>
 
-                <button onclick="toggleTheme()" class="p-2 rounded-xl sub-surface border border-[var(--border-table)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition">
+                <button onclick="openTutorialModal()" title="Panduan Akses Data" class="p-1.5 sm:p-2 rounded-xl sub-surface border border-[var(--border-table)] text-[var(--text-muted)] hover:text-emerald-400 transition">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </button>
+
+                <button onclick="fetchFromGAS(true)" id="status-badge-btn" title="Sinkronisasi Ulang" class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-[10px] sm:text-[11px] font-bold cursor-pointer hover:bg-emerald-500/20 transition">
+                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="hidden md:inline">ONLINE</span>
+                </button>
+
+                <button onclick="toggleTheme()" title="Ganti Tema" class="p-1.5 sm:p-2 rounded-xl sub-surface border border-[var(--border-table)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition">
                     <i data-lucide="sun" id="icon-sun" class="w-4 h-4 hidden"></i>
                     <i data-lucide="moon" id="icon-moon" class="w-4 h-4"></i>
                 </button>
 
-                <button onclick="handleAuthButtonClick()" id="auth-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                <button onclick="handleAuthButtonClick()" id="auth-btn" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] sm:text-xs font-semibold shadow-sm transition">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                    <span>Admin Login</span>
+                    <span class="hidden sm:inline">Admin</span>
                 </button>
             </div>
         </div>
 
         <!-- NAVIGASI 4 TAB -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-[var(--border-table)]/60 overflow-x-auto">
-            <nav class="flex items-center gap-1 py-1.5 min-w-max">
-                <button onclick="switchMainTab('tab-dashboard')" id="nav-tab-dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white flex items-center gap-1.5 transition">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 border-t border-[var(--border-table)]/60 overflow-x-auto">
+            <nav class="flex items-center gap-1 py-1.5 w-max">
+                <button onclick="switchMainTab('tab-dashboard')" id="nav-tab-dashboard" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white flex items-center gap-1.5 transition">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
                     <span>1. Dashboard & Matriks</span>
                 </button>
-                <button onclick="switchMainTab('tab-harian')" id="nav-tab-harian" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
+                <button onclick="switchMainTab('tab-harian')" id="nav-tab-harian" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
                     <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                     <span>2. Kas Harian & Tambahan</span>
                 </button>
-                <button onclick="switchMainTab('tab-input')" id="nav-tab-input" class="nav-tab admin-only hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
+                <button onclick="switchMainTab('tab-input')" id="nav-tab-input" class="nav-tab admin-only hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-emerald-500"></i>
-                    <span>3. Input & Uang Fisik</span>
+                    <span>3. Input & Pengaturan</span>
                 </button>
-                <button onclick="switchMainTab('tab-edit')" id="nav-tab-edit" class="nav-tab admin-only hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
+                <button onclick="switchMainTab('tab-edit')" id="nav-tab-edit" class="nav-tab admin-only hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-sub)] flex items-center gap-1.5 transition">
                     <i data-lucide="database" class="w-3.5 h-3.5 text-amber-500"></i>
                     <span>4. Edit & Revisi</span>
                 </button>
@@ -227,99 +340,126 @@
     </header>
 
     <!-- MAIN CONTAINER -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6 overflow-x-hidden">
         
         <!-- TAB 1: DASHBOARD & MATRIKS -->
-        <div id="tab-dashboard" class="main-tab-content space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] card-surface px-4 py-3 rounded-2xl">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-500"></i>
-                    <span>Mulai Semester: <strong class="text-[var(--text-main)]">20 Jul 2026</strong></span>
+        <div id="tab-dashboard" class="main-tab-content space-y-4 sm:space-y-6">
+            
+            <!-- Banner Info Semester -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)] card-surface px-3.5 py-3 rounded-2xl">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                    <span>Mulai: <strong class="text-[var(--text-main)]">20 Juli 2026</strong></span>
                     <span class="opacity-40">|</span>
-                    <span>Tarif Kas: <strong class="text-[var(--text-main)]">Rp 5.000 / minggu</strong></span>
+                    <span>Tarif: <strong class="text-[var(--text-main)]">Rp 5.000/mgg</strong></span>
+                    <span id="holiday-info-pill" class="hidden px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold text-[11px]"></span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span>Minggu Aktif:</span>
-                    <span id="badge-current-week" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold">Minggu ke-1</span>
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <span class="flex items-center gap-1.5">
+                        <span>Minggu Aktif:</span>
+                        <span id="badge-current-week" class="px-2.5 py-0.5 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold">Minggu ke-1</span>
+                    </span>
+                    <button onclick="openTutorialModal()" class="text-[11px] font-semibold text-emerald-500 hover:underline flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        <span>Panduan</span>
+                    </button>
                 </div>
             </div>
 
             <!-- 4 KARTU STATISTIK -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="card-surface p-4 sm:p-5 rounded-2xl">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Uang Sistem</span>
-                        <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div onclick="navigateToSection('tab-dashboard', 'section-matriks')" class="card-surface p-3.5 sm:p-5 rounded-2xl cursor-pointer hover:border-blue-500/50 active:scale-[0.99] transition group">
+                    <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] group-hover:text-blue-400 transition">Uang Sistem</span>
+                        <div class="p-1.5 sm:p-2 rounded-xl bg-blue-500/10 text-blue-500"><i data-lucide="wallet" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
                     </div>
-                    <p id="stat-uang-sistem" class="text-lg sm:text-2xl font-extrabold text-blue-500">Rp 0</p>
-                    <p class="text-[11px] text-[var(--text-muted)] mt-1">Saldo tercatat aplikasi</p>
+                    <p id="stat-uang-sistem" class="text-base sm:text-2xl font-extrabold text-blue-500 truncate">Rp 0</p>
+                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-1 flex items-center gap-1">
+                        <span>Lihat matriks kas</span>
+                        <i data-lucide="arrow-down-right" class="w-3 h-3 text-blue-400"></i>
+                    </p>
                 </div>
-                <div class="card-surface p-4 sm:p-5 rounded-2xl">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Uang Fisik</span>
-                        <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+
+                <div onclick="navigateToSection('tab-harian', 'section-buku-harian')" class="card-surface p-3.5 sm:p-5 rounded-2xl cursor-pointer hover:border-emerald-500/50 active:scale-[0.99] transition group">
+                    <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] group-hover:text-emerald-400 transition">Uang Fisik</span>
+                        <div class="p-1.5 sm:p-2 rounded-xl bg-emerald-500/10 text-emerald-500"><i data-lucide="banknote" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
                     </div>
-                    <p id="stat-uang-fisik" class="text-lg sm:text-2xl font-extrabold text-emerald-500">Rp 0</p>
-                    <p id="stat-selisih-info" class="text-[11px] text-[var(--text-muted)] mt-1">Tunai di laci</p>
+                    <p id="stat-uang-fisik" class="text-base sm:text-2xl font-extrabold text-emerald-500 truncate">Rp 0</p>
+                    <p id="stat-selisih-info" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-1 truncate">Tunai di laci</p>
                 </div>
-                <div class="card-surface p-4 sm:p-5 rounded-2xl">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Total Keluar</span>
-                        <div class="p-2 rounded-xl bg-rose-500/10 text-rose-500"><i data-lucide="trending-down" class="w-4 h-4"></i></div>
+
+                <div onclick="navigateToSection('tab-harian', 'section-pengeluaran')" class="card-surface p-3.5 sm:p-5 rounded-2xl cursor-pointer hover:border-rose-500/50 active:scale-[0.99] transition group">
+                    <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] group-hover:text-rose-400 transition">Total Keluar</span>
+                        <div class="p-1.5 sm:p-2 rounded-xl bg-rose-500/10 text-rose-500"><i data-lucide="trending-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
                     </div>
-                    <p id="stat-total-keluar" class="text-lg sm:text-2xl font-extrabold text-rose-500">Rp 0</p>
-                    <p class="text-[11px] text-[var(--text-muted)] mt-1">Operasional kelas</p>
+                    <p id="stat-total-keluar" class="text-base sm:text-2xl font-extrabold text-rose-500 truncate">Rp 0</p>
+                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-1 flex items-center gap-1">
+                        <span>Rincian & nota</span>
+                        <i data-lucide="arrow-up-right" class="w-3 h-3 text-rose-400"></i>
+                    </p>
                 </div>
-                <div class="card-surface p-4 sm:p-5 rounded-2xl">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Tambahan Lunas</span>
-                        <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500"><i data-lucide="coins" class="w-4 h-4"></i></div>
+
+                <div onclick="navigateToSection('tab-harian', 'section-denda')" class="card-surface p-3.5 sm:p-5 rounded-2xl cursor-pointer hover:border-amber-500/50 active:scale-[0.99] transition group">
+                    <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] group-hover:text-amber-400 transition">Tambahan Lunas</span>
+                        <div class="p-1.5 sm:p-2 rounded-xl bg-amber-500/10 text-amber-500"><i data-lucide="coins" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
                     </div>
-                    <p id="stat-tambahan-lunas" class="text-lg sm:text-2xl font-extrabold text-amber-500">Rp 0</p>
-                    <p class="text-[11px] text-[var(--text-muted)] mt-1">Denda & pemasukan lain</p>
+                    <p id="stat-tambahan-lunas" class="text-base sm:text-2xl font-extrabold text-amber-500 truncate">Rp 0</p>
+                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-1 flex items-center gap-1">
+                        <span>Tabel denda</span>
+                        <i data-lucide="arrow-up-right" class="w-3 h-3 text-amber-400"></i>
+                    </p>
                 </div>
             </section>
 
             <!-- PORTAL CEK MANDIRI SISWA -->
-            <section class="card-surface p-4 sm:p-6 rounded-2xl space-y-4">
+            <section class="card-surface p-4 sm:p-6 rounded-2xl space-y-3 sm:space-y-4">
                 <div>
-                    <h2 class="font-bold text-base flex items-center gap-2">
-                        <i data-lucide="search" class="w-4 h-4 text-emerald-500"></i>
+                    <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4 text-emerald-500 shrink-0"></i>
                         <span>Portal Cek Mandiri Siswa</span>
                     </h2>
-                    <p class="text-xs text-[var(--text-muted)]">Ketik nomor absen (1-28) atau nama siswa untuk melihat tanggal setor per minggu.</p>
+                    <p class="text-xs text-[var(--text-muted)] mt-0.5">Ketik nomor absen (1-28) atau nama panggilan untuk cek tanggal setor & tunggakan.</p>
                 </div>
                 <div class="flex gap-2">
-                    <input type="text" id="student-search-input" onkeyup="handleStudentSearchKey(event)" placeholder="Contoh: 8 atau Chelsy..." class="flex-1 px-4 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
-                    <button onclick="searchStudent()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <input type="text" id="student-search-input" onkeyup="handleStudentSearchKey(event)" placeholder="Absen (1-28) atau nama..." class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl text-sm sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
+                    <button onclick="searchStudent()" class="shrink-0 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                         <i data-lucide="search" class="w-4 h-4"></i>
-                        <span>Cek Status</span>
+                        <span>Cek</span>
                     </button>
                 </div>
-                <div id="student-search-result" class="hidden pt-2"></div>
+                <div id="student-search-result" class="hidden pt-1"></div>
             </section>
 
             <!-- MATRIKS KEUANGAN X-4 -->
-            <section class="card-surface rounded-2xl overflow-hidden">
+            <section id="section-matriks" class="card-surface rounded-2xl overflow-hidden scroll-mt-28">
                 <div class="p-4 sm:p-5 border-b border-[var(--border-table)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-base flex items-center gap-2">
-                            <i data-lucide="table" class="w-4 h-4 text-emerald-500"></i>
-                            <span>Matriks Keuangan X-4 (28 Siswa + Tanggal Bayar)</span>
+                        <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                            <i data-lucide="table" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                            <span>Matriks Keuangan X-4 (28 Siswa)</span>
                         </h2>
                         <p class="text-xs text-[var(--text-muted)] mt-0.5">
-                            Tanda <span class="text-emerald-500 font-bold">✓</span> untuk lunas + tgl setor (<code>dd/mm</code>), atau <span class="text-amber-500 font-bold">kuning</span> jika kurang dari Rp 5.000.
+                            <span class="text-blue-400 font-bold">Biru</span>: Minggu aktif • <span class="text-emerald-500 font-bold">✓</span>: Lunas (<code>dd/mm</code>) • <span class="text-amber-500 font-bold">Kuning</span>: Bayar &lt; 5rb.
                         </p>
                     </div>
-                    <button onclick="exportMatrixPNG()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                        <i data-lucide="image" class="w-4 h-4"></i>
-                        <span>Ekspor PNG</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <button onclick="exportExcel4Sheets()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>Excel (.xlsx)</span>
+                        </button>
+                        <button onclick="exportMatrixPNG()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                            <span>Ekspor PNG</span>
+                        </button>
+                    </div>
                 </div>
-                <div id="matrix-capture-area" class="p-4 bg-[var(--bg-card)] overflow-x-auto">
-                    <div class="mb-3 flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rekap Kas Mingguan Kelas X-4 — SMA Mater Dei</span>
-                        <span id="matrix-export-date" class="text-[11px] text-slate-400"></span>
+                <div id="matrix-capture-area" class="p-3 sm:p-4 bg-[var(--bg-card)] overflow-x-auto w-full">
+                    <div class="mb-2.5 flex items-center justify-between gap-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rekap Kas Mingguan — @tenfour.crew</span>
+                        <span id="matrix-export-date" class="text-[10px] text-slate-400"></span>
                     </div>
                     <table class="kas-table text-xs whitespace-nowrap">
                         <thead><tr id="matrix-thead-row" class="sub-surface text-[var(--text-muted)] font-bold uppercase text-[11px]"></tr></thead>
@@ -330,21 +470,21 @@
         </div>
 
         <!-- TAB 2: KAS HARIAN & TAMBAHAN -->
-        <div id="tab-harian" class="main-tab-content hidden space-y-6">
-            <section class="card-surface rounded-2xl overflow-hidden">
+        <div id="tab-harian" class="main-tab-content hidden space-y-5 sm:space-y-6">
+            <section id="section-denda" class="card-surface rounded-2xl overflow-hidden scroll-mt-28">
                 <div class="p-4 sm:p-5 border-b border-[var(--border-table)]">
-                    <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-amber-500"></i><span>Monitoring Pemasukan Tambahan & Denda</span></h2>
+                    <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-amber-500"></i><span>Monitoring Pemasukan Tambahan & Denda</span></h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto w-full">
                     <table class="kas-table text-xs sm:text-sm">
                         <thead>
                             <tr class="sub-surface text-[var(--text-muted)] text-[11px] uppercase font-bold">
-                                <th class="py-3 px-3 text-center w-14">Absen</th>
-                                <th class="py-3 px-4 text-left">Nama Siswa</th>
-                                <th class="py-3 px-4 text-left">Keterangan / Alasan</th>
-                                <th class="py-3 px-4 text-right">Nominal</th>
-                                <th class="py-3 px-3 text-center w-24">Status</th>
-                                <th class="py-3 px-3 text-center w-28 admin-only hidden">Aksi Admin</th>
+                                <th class="py-3 px-2.5 text-center w-12">Ab</th>
+                                <th class="py-3 px-3 text-left">Nama Siswa</th>
+                                <th class="py-3 px-3 text-left">Keterangan / Alasan</th>
+                                <th class="py-3 px-3 text-right">Nominal</th>
+                                <th class="py-3 px-2.5 text-center w-20">Status</th>
+                                <th class="py-3 px-2.5 text-center w-24 admin-only hidden">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="denda-tbody"></tbody>
@@ -352,17 +492,18 @@
                 </div>
             </section>
 
-            <section class="card-surface rounded-2xl overflow-hidden">
+            <section id="section-pengeluaran" class="card-surface rounded-2xl overflow-hidden scroll-mt-28">
                 <div class="p-4 sm:p-5 border-b border-[var(--border-table)]">
-                    <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-rose-500"></i><span>Rincian Pengeluaran Kas</span></h2>
+                    <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-rose-500"></i><span>Rincian Pengeluaran Kas</span></h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto w-full">
                     <table class="kas-table text-xs sm:text-sm">
                         <thead>
                             <tr class="sub-surface text-[var(--text-muted)] text-[11px] uppercase font-bold">
-                                <th class="py-3 px-4 text-left w-32">Tanggal</th>
-                                <th class="py-3 px-4 text-left">Keterangan Pengeluaran</th>
-                                <th class="py-3 px-4 text-right w-36">Nominal</th>
+                                <th class="py-3 px-3 text-left w-36">Tanggal</th>
+                                <th class="py-3 px-3 text-left">Keterangan Pengeluaran</th>
+                                <th class="py-3 px-2.5 text-center w-24">Nota</th>
+                                <th class="py-3 px-3 text-right w-32">Nominal</th>
                             </tr>
                         </thead>
                         <tbody id="pengeluaran-tbody"></tbody>
@@ -370,26 +511,26 @@
                 </div>
             </section>
 
-            <section class="space-y-3">
-                <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="book-open-check" class="w-4 h-4 text-emerald-500"></i><span>Buku Kas Harian (Per Tanggal)</span></h2>
+            <section id="section-buku-harian" class="space-y-3 scroll-mt-28">
+                <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="book-open-check" class="w-4 h-4 text-emerald-500"></i><span>Buku Kas Harian (Per Tanggal)</span></h2>
                 <div id="buku-kas-grouped" class="space-y-3"></div>
             </section>
         </div>
 
-        <!-- TAB 3: INPUT & UANG FISIK -->
-        <div id="tab-input" class="main-tab-content hidden space-y-6">
+        <!-- TAB 3: INPUT & PENGATURAN (ADMIN) -->
+        <div id="tab-input" class="main-tab-content hidden space-y-5 sm:space-y-6">
             <section class="card-surface rounded-2xl overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-[var(--border-table)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i><span>Smart Multi-Input Transaksi</span></h2>
-                        <p class="text-xs text-[var(--text-muted)]">Ketik nomor absen (1-28) untuk mengisi nama otomatis.</p>
+                        <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i><span>Smart Multi-Input Transaksi & Nota</span></h2>
+                        <p class="text-xs text-[var(--text-muted)]">Ketik nomor absen (1-28) untuk mengisi nama otomatis. Tekan <strong>Enter</strong> untuk pindah ke kolom berikutnya.</p>
                     </div>
-                    <button onclick="addMultiInputRow()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <button type="button" onclick="addMultiInputRow()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
                         <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Baris</span>
                     </button>
                 </div>
-                <div class="overflow-x-auto p-4">
-                    <table class="kas-table text-xs min-w-[780px]">
+                <div class="overflow-x-auto w-full p-2 sm:p-4">
+                    <table class="kas-table text-xs min-w-[860px]">
                         <thead>
                             <tr class="sub-surface text-[var(--text-muted)] uppercase text-[11px] font-bold">
                                 <th class="py-2.5 px-2 w-40">Tipe Transaksi</th>
@@ -398,42 +539,67 @@
                                 <th class="py-2.5 px-2 w-44">Nama / Detail</th>
                                 <th class="py-2.5 px-2 w-32">Nominal (Rp)</th>
                                 <th class="py-2.5 px-2">Catatan / Keterangan</th>
+                                <th class="py-2.5 px-2 w-32 text-center">Bukti Nota</th>
                                 <th class="py-2.5 px-2 w-10 text-center">Hapus</th>
                             </tr>
                         </thead>
                         <tbody id="multi-input-tbody"></tbody>
                     </table>
                 </div>
-                <div class="p-4 border-t border-[var(--border-table)] sub-surface flex justify-end">
-                    <button onclick="submitAllMultiInput()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+                <div class="p-4 border-t border-[var(--border-table)] sub-surface flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span id="multi-input-summary" class="text-xs text-[var(--text-muted)] font-medium">1 baris siap diinput</span>
+                    <button type="button" id="btn-submit-multi" onclick="submitAllMultiInput()" class="w-full sm:w-auto justify-center px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2 transition">
                         <i data-lucide="cloud-upload" class="w-4 h-4"></i><span>SIMPAN SEMUA KE GOOGLE SHEETS</span>
                     </button>
                 </div>
             </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <section class="card-surface p-5 rounded-2xl space-y-4">
-                    <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="safe" class="w-4 h-4 text-emerald-500"></i><span>Pengaturan Uang Fisik Laci</span></h3>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                <!-- Pengaturan Uang Fisik Laci -->
+                <section class="card-surface p-4 sm:p-5 rounded-2xl space-y-3">
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="safe" class="w-4 h-4 text-emerald-500"></i><span>Uang Fisik Laci</span></h3>
+                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Sesuaikan jumlah uang tunai fisik bendahara.</p>
+                    </div>
                     <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <span class="absolute left-3.5 top-2.5 text-sm font-bold text-[var(--text-muted)]">Rp</span>
-                            <input type="number" id="input-saldo-fisik" min="0" step="500" class="w-full pl-10 pr-3 py-2.5 rounded-xl text-sm font-bold sub-surface border border-[var(--border-table)]">
+                        <div class="relative flex-1 min-w-0">
+                            <span class="absolute left-3 top-2.5 text-xs font-bold text-[var(--text-muted)]">Rp</span>
+                            <input type="number" id="input-saldo-fisik" min="0" step="500" onkeydown="if(event.key==='Enter'){event.preventDefault();updateSaldoFisik();}" class="w-full pl-9 pr-2.5 py-2 rounded-xl text-sm font-bold sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
                         </div>
-                        <button onclick="updateSaldoFisik()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">Update</button>
+                        <button type="button" onclick="updateSaldoFisik()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan</button>
                     </div>
                 </section>
 
-                <section class="card-surface p-5 rounded-2xl space-y-4">
-                    <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="hard-drive-download" class="w-4 h-4 text-blue-500"></i><span>Pusat Ekspor & Backup Data</span></h3>
-                    <div class="flex flex-wrap gap-2.5">
-                        <button onclick="exportExcel4Sheets()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Ekspor Excel (.xlsx)</span>
+                <!-- Pengaturan Minggu Libur Semester -->
+                <section class="card-surface p-4 sm:p-5 rounded-2xl space-y-3">
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i><span>Minggu Libur / Tanpa Bayar</span></h3>
+                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Skip minggu libur semester agar tanggal matriks loncat & tidak menagih kas.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="date" id="input-holiday-date" class="min-w-0 flex-1 px-2.5 py-2 rounded-xl text-xs sub-surface border border-[var(--border-table)] focus:outline-none focus:border-amber-500">
+                        <button type="button" onclick="addHolidayWeek()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Skip Mgg</span>
                         </button>
-                        <button onclick="backupJSON()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="download" class="w-4 h-4"></i><span>Backup JSON</span>
+                    </div>
+                    <div id="holiday-weeks-list" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+                </section>
+
+                <!-- Pusat Ekspor & Backup Data -->
+                <section class="card-surface p-4 sm:p-5 rounded-2xl space-y-3">
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="hard-drive-download" class="w-4 h-4 text-blue-500"></i><span>Ekspor & Backup</span></h3>
+                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Unduh rekap Excel 5-sheet atau cadangkan JSON.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="exportExcel4Sheets()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>Excel</span>
                         </button>
-                        <label class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="upload" class="w-4 h-4"></i><span>Restore JSON</span>
+                        <button type="button" onclick="backupJSON()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>JSON</span>
+                        </button>
+                        <label class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Restore</span>
                             <input type="file" accept=".json" onchange="handleRestoreJSON(event)" class="hidden">
                         </label>
                     </div>
@@ -442,20 +608,21 @@
         </div>
 
         <!-- TAB 4: EDIT & REVISI -->
-        <div id="tab-edit" class="main-tab-content hidden space-y-6">
+        <div id="tab-edit" class="main-tab-content hidden space-y-5 sm:space-y-6">
             <section class="card-surface rounded-2xl overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-[var(--border-table)]">
-                    <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-500"></i><span>Database Manager</span></h2>
+                    <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-500"></i><span>Database Manager</span></h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto w-full">
                     <table class="kas-table text-xs sm:text-sm">
                         <thead>
                             <tr class="sub-surface text-[var(--text-muted)] text-[11px] uppercase font-bold">
-                                <th class="py-3 px-4 text-left w-32">Tanggal</th>
-                                <th class="py-3 px-3 text-center w-28">Kategori</th>
-                                <th class="py-3 px-4 text-left">Siswa / Keterangan</th>
-                                <th class="py-3 px-4 text-right w-36">Nominal</th>
-                                <th class="py-3 px-3 text-center w-36">Aksi</th>
+                                <th class="py-3 px-3 text-left w-36">Tanggal</th>
+                                <th class="py-3 px-2.5 text-center w-24">Kategori</th>
+                                <th class="py-3 px-3 text-left">Siswa / Keterangan</th>
+                                <th class="py-3 px-2.5 text-center w-20">Nota</th>
+                                <th class="py-3 px-3 text-right w-32">Nominal</th>
+                                <th class="py-3 px-2.5 text-center w-32">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="db-manager-tbody"></tbody>
@@ -465,13 +632,13 @@
         </div>
     </main>
 
-    <footer class="border-t border-[var(--border-table)] py-4 px-6 text-center text-xs text-[var(--text-muted)]">
-        Kas X-4 SMA Mater Dei • Connected to Google Sheets
+    <footer class="border-t border-[var(--border-table)] py-4 px-4 text-center text-xs text-[var(--text-muted)]">
+        <a href="https://www.instagram.com/tenfour.crew/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-500 font-semibold transition">Kas @tenfour.crew</a> • Connected to Google Sheets
     </footer>
 
     <script>
         // =========================================================================
-        // URL GOOGLE APPS SCRIPT SUDAH TERTANAM PERMANEN
+        // 1. KONFIGURASI MASTER & DATA 28 SISWA
         // =========================================================================
         const GAS_URL = "https://script.google.com/macros/s/AKfycbwS0b_lhYS1H78d-ABwLarv5AIvz0EQpf2xMiOLgvDgvWiQ12y1r7sui0udx9LTUdel/exec";
 
@@ -479,6 +646,10 @@
         const START_SEMESTER = new Date("2026-07-20T00:00:00");
         const ALLOWED_ADMINS = ["awiendra55@gmail.com", "wpnarend11@gmail.com", "chelsyangelina5796@gmail.com"];
         const DEFAULT_ADMIN_PIN = "2026";
+        const BULAN_INDO = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
 
         const STUDENTS = [
             { absen: 1, nama: "Alves" }, { absen: 2, nama: "Sena" }, { absen: 3, nama: "Audrey" },
@@ -496,16 +667,37 @@
         let adminEmail = localStorage.getItem('kas_x4_admin_email') || "";
         let isAdminLoggedIn = ALLOWED_ADMINS.includes(adminEmail);
         let currentWeek = 1;
+        let holidayWeeks = [];
+        let activeWeekDates = [];
+        let deferredInstallPrompt = null;
         let confirmCallback = null;
+
+        try {
+            const savedHolidays = JSON.parse(localStorage.getItem('kas_x4_holiday_weeks') || '[]');
+            if (Array.isArray(savedHolidays)) holidayWeeks = savedHolidays;
+        } catch (e) {
+            holidayWeeks = [];
+        }
 
         let localTx = [];
         let localDenda = [];
         let saldoFisik = 0;
 
+        // =========================================================================
+        // 2. INISIALISASI, PWA INSTALL APP & SERVICE WORKER
+        // =========================================================================
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.classList.add('ring-2', 'ring-emerald-400/50');
+        });
+
         window.onload = async function() {
             setupDynamicManifest();
+            registerInlineServiceWorker();
             initTheme();
-            calculateCurrentWeek();
+            recalculateWeekSchedule();
             updateAuthUI();
             initMultiInputRows();
             await fetchFromGAS(false);
@@ -513,19 +705,133 @@
         };
 
         function setupDynamicManifest() {
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='800' font-size='200'%3E10.4%3C/text%3E%3C/svg%3E";
             const manifest = {
-                name: "Kas X-4 SMA Mater Dei",
-                short_name: "Kas X-4",
-                start_url: ".",
+                name: "Kas @tenfour.crew",
+                short_name: "Kas 10.4",
+                description: "Sistem Pencatatan & Transparansi Kas Kelas @tenfour.crew",
+                start_url: window.location.href,
                 display: "standalone",
                 background_color: "#090d16",
                 theme_color: "#0f172a",
-                icons: [{ src: "https://ui-avatars.com/api/?name=X4&background=059669&color=fff&size=192", sizes: "192x192", type: "image/png" }]
+                icons: [
+                    { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
             };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
             document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
         }
 
+        function registerInlineServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => self.clients.claim());
+                    self.addEventListener('fetch', (e) => {});
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            }
+        }
+
+        async function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast("Aplikasi Kas @tenfour.crew berhasil dipasang!", "success");
+                }
+                deferredInstallPrompt = null;
+            } else {
+                openTutorialModal();
+                showToast("Ikuti panduan langkah ke-1 untuk memasang aplikasi di perangkatmu.", "info");
+            }
+        }
+
+        // =========================================================================
+        // 3. KALKULASI JADWAL MINGGU AKTIF & SKIP MINGGU LIBUR SEMESTER
+        // =========================================================================
+        function toMondayIso(dateInput) {
+            const d = new Date(dateInput + "T00:00:00");
+            const day = d.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diffToMonday);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function recalculateWeekSchedule(minWeeksNeeded = 1) {
+            const now = new Date();
+            const holidaySet = new Set(holidayWeeks.map(h => toMondayIso(h)));
+            activeWeekDates = [];
+
+            let cursor = new Date(START_SEMESTER.getTime());
+            let activeCountUpToNow = 0;
+            let safetyLoop = 0;
+
+            while ((cursor <= now || activeWeekDates.length < Math.max(1, minWeeksNeeded)) && safetyLoop < 120) {
+                const yyyy = cursor.getFullYear();
+                const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+                const dd = String(cursor.getDate()).padStart(2, '0');
+                const isoStr = `${yyyy}-${mm}-${dd}`;
+
+                if (!holidaySet.has(isoStr)) {
+                    activeWeekDates.push(isoStr);
+                    if (cursor <= now) {
+                        activeCountUpToNow = activeWeekDates.length;
+                    }
+                }
+                cursor.setDate(cursor.getDate() + 7);
+                safetyLoop++;
+            }
+
+            currentWeek = Math.max(1, activeCountUpToNow);
+            const badgeEl = document.getElementById('badge-current-week');
+            if (badgeEl) {
+                badgeEl.textContent = `Minggu ke-${currentWeek} (${getWeekStartDate(currentWeek)})`;
+            }
+
+            const pillEl = document.getElementById('holiday-info-pill');
+            if (pillEl) {
+                if (holidayWeeks.length > 0) {
+                    pillEl.classList.remove('hidden');
+                    pillEl.textContent = `${holidayWeeks.length} Mgg Libur Di-skip`;
+                } else {
+                    pillEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function getWeekStartDate(weekNum) {
+            if (activeWeekDates.length < weekNum) {
+                recalculateWeekSchedule(weekNum);
+            }
+            const iso = activeWeekDates[weekNum - 1];
+            if (!iso) return '-';
+            const parts = iso.split('-');
+            return `${parts[2]}/${parts[1]}`;
+        }
+
+        function getMaxMatrixWeek() {
+            let highestPaidWeek = currentWeek;
+            STUDENTS.forEach(s => {
+                const totalBayar = localTx
+                    .filter(t => t.type === 'masuk' && Number(t.absen) === s.absen)
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+                const weeksCovered = Math.floor(totalBayar / TARIF_MINGGUAN);
+                if (weeksCovered > highestPaidWeek) {
+                    highestPaidWeek = weeksCovered;
+                }
+            });
+            return highestPaidWeek;
+        }
+
+        // =========================================================================
+        // 4. SINKRONISASI GOOGLE APPS SCRIPT (GET & POST)
+        // =========================================================================
         function showSyncBanner(show, text = "Menyinkronkan dengan Google Sheets...") {
             const banner = document.getElementById('sync-banner');
             document.getElementById('sync-banner-text').textContent = text;
@@ -544,6 +850,11 @@
                     localTx = Array.isArray(data.transaksi) ? data.transaksi : [];
                     localDenda = Array.isArray(data.denda) ? data.denda : [];
                     saldoFisik = Number(data.saldoFisik) || 0;
+                    if (Array.isArray(data.holidayWeeks)) {
+                        holidayWeeks = data.holidayWeeks;
+                        localStorage.setItem('kas_x4_holiday_weeks', JSON.stringify(holidayWeeks));
+                    }
+                    recalculateWeekSchedule(getMaxMatrixWeek());
                     renderAll();
                     if (manualTrigger) showToast("Data berhasil disinkronkan!", "success");
                 } else {
@@ -552,7 +863,7 @@
             } catch (err) {
                 console.error("GAS Fetch Error:", err);
                 const overlay = document.getElementById('offline-overlay');
-                document.getElementById('offline-reason').textContent = `Gagal mengambil data dari Google Sheets (${err.message}). Pastikan Code.gs sudah menggunakan versi API JSON terbaru.`;
+                document.getElementById('offline-reason').textContent = `Gagal terhubung ke Google Sheets (${err.message}). Pastikan koneksi stabil lalu klik Refresh.`;
                 overlay.classList.remove('hidden');
                 overlay.classList.add('flex');
                 lucide.createIcons();
@@ -571,11 +882,12 @@
                 });
                 const result = await res.json();
                 if (result.status !== 'success') {
-                    throw new Error(result.message || "Gagal menyimpan data");
+                    throw new Error(result.message || "Gagal menyimpan ke Google Sheets");
                 }
                 await fetchFromGAS(false);
                 return true;
             } catch (err) {
+                console.error("GAS Push Error:", err);
                 showToast(`Gagal sinkronisasi: ${err.message}`, "error");
                 return false;
             } finally {
@@ -583,13 +895,9 @@
             }
         }
 
-        function calculateCurrentWeek() {
-            const now = new Date();
-            const diffDays = Math.ceil((now.getTime() - START_SEMESTER.getTime()) / (1000 * 60 * 60 * 24));
-            currentWeek = Math.max(1, Math.ceil(diffDays / 7));
-            document.getElementById('badge-current-week').textContent = `Minggu ke-${currentWeek}`;
-        }
-
+        // =========================================================================
+        // 5. TEMA, AUTENTIKASI, TUTORIAL & PATCH NOTE ADMIN
+        // =========================================================================
         function initTheme() {
             const savedTheme = localStorage.getItem('kas_x4_theme') || 'dark';
             const htmlEl = document.documentElement;
@@ -610,6 +918,32 @@
             initTheme();
         }
 
+        function handleVersionClick() {
+            if (!isAdminLoggedIn) {
+                showToast("Patch Note khusus untuk Admin/Bendahara.", "info");
+                return;
+            }
+            document.getElementById('patch-modal').classList.remove('hidden');
+            document.getElementById('patch-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePatchModal() {
+            document.getElementById('patch-modal').classList.add('hidden');
+            document.getElementById('patch-modal').classList.remove('flex');
+        }
+
+        function openTutorialModal() {
+            document.getElementById('tutorial-modal').classList.remove('hidden');
+            document.getElementById('tutorial-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeTutorialModal() {
+            document.getElementById('tutorial-modal').classList.add('hidden');
+            document.getElementById('tutorial-modal').classList.remove('flex');
+        }
+
         function handleAuthButtonClick() {
             if (isAdminLoggedIn) {
                 openConfirmModal("Logout Admin?", `Keluar dari sesi admin (${adminEmail})?`, () => {
@@ -624,6 +958,7 @@
             } else {
                 document.getElementById('admin-login-modal').classList.remove('hidden');
                 document.getElementById('admin-login-modal').classList.add('flex');
+                setTimeout(() => document.getElementById('admin-email-input').focus(), 50);
             }
         }
 
@@ -638,7 +973,7 @@
             const pin = document.getElementById('admin-pin-input').value.trim();
 
             if (!ALLOWED_ADMINS.includes(email)) {
-                showToast("Email tidak terdaftar sebagai Admin X-4!", "error");
+                showToast("Email tidak terdaftar sebagai Admin!", "error");
                 return;
             }
             if (pin !== DEFAULT_ADMIN_PIN) {
@@ -657,19 +992,27 @@
 
         function updateAuthUI() {
             const authBtn = document.getElementById('auth-btn');
+            const versionBadge = document.getElementById('version-badge');
             const adminElements = document.querySelectorAll('.admin-only');
             if (isAdminLoggedIn) {
-                authBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition";
+                authBtn.className = "flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-[11px] sm:text-xs font-semibold transition";
                 authBtn.innerHTML = `<img src="https://ui-avatars.com/api/?name=${encodeURIComponent(adminEmail)}&background=059669&color=fff&size=64" class="w-4 h-4 rounded-full"><span>Admin</span>`;
+                versionBadge.className = "shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/40 cursor-pointer hover:bg-blue-500/30 transition";
+                versionBadge.title = "Klik untuk melihat Patch Note Admin";
                 adminElements.forEach(el => el.classList.remove('hidden'));
             } else {
-                authBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition";
-                authBtn.innerHTML = `<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Admin Login</span>`;
+                authBtn.className = "flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition";
+                authBtn.innerHTML = `<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Admin</span>`;
+                versionBadge.className = "shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/20";
+                versionBadge.title = "Versi Aplikasi";
                 adminElements.forEach(el => el.classList.add('hidden'));
             }
             lucide.createIcons();
         }
 
+        // =========================================================================
+        // 6. NAVIGASI TAB, DIRECT SCROLL & HELPER FORMATTER
+        // =========================================================================
         function switchMainTab(tabId) {
             document.querySelectorAll('.main-tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(tabId).classList.remove('hidden');
@@ -679,6 +1022,16 @@
             const activeBtn = document.getElementById(`nav-${tabId}`);
             if (activeBtn) activeBtn.className = activeBtn.className.replace('text-[var(--text-muted)] hover:bg-[var(--bg-sub)]', 'bg-emerald-600 text-white');
             lucide.createIcons();
+        }
+
+        function navigateToSection(tabId, sectionId) {
+            switchMainTab(tabId);
+            setTimeout(() => {
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 50);
         }
 
         function formatRupiah(num, withPrefix = true) {
@@ -694,26 +1047,27 @@
             return `${parts[2]}/${parts[1]}`;
         }
 
-        function getWeekStartDate(weekIndex) {
-            const d = new Date(START_SEMESTER.getTime());
-            d.setDate(d.getDate() + ((weekIndex - 1) * 7));
-            const dd = String(d.getDate()).padStart(2, '0');
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            return `${dd}/${mm}`;
+        function formatIndoDate(dateStr) {
+            if (!dateStr || dateStr.length < 10) return dateStr || '-';
+            const parts = dateStr.split('-');
+            const day = parseInt(parts[2], 10);
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const year = parts[0];
+            if (isNaN(day) || monthIdx < 0 || monthIdx > 11) return dateStr;
+            return `${day} ${BULAN_INDO[monthIdx]} ${year}`;
         }
 
-        function getMaxMatrixWeek() {
-            let maxPaidWeeks = currentWeek;
-            for (const s of STUDENTS) {
-                const totalBayar = localTx
-                    .filter(t => t.type === 'masuk' && Number(t.absen) === s.absen)
-                    .reduce((sum, t) => sum + Number(t.amount), 0);
-                const coveredWeeks = Math.ceil(totalBayar / TARIF_MINGGUAN);
-                if (coveredWeeks > maxPaidWeeks) {
-                    maxPaidWeeks = coveredWeeks;
+        function handleInputEnter(e, nextId) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const target = document.getElementById(nextId);
+                if (target && !target.disabled) {
+                    target.focus();
+                    if (typeof target.select === 'function' && target.type !== 'date') {
+                        target.select();
+                    }
                 }
             }
-            return Math.max(1, maxPaidWeeks);
         }
 
         function showToast(msg, type = 'success') {
@@ -746,8 +1100,37 @@
             confirmCallback = null;
         }
 
-        function getStudentFinancials(absen, targetMaxWeek = null) {
-            const maxWeek = Math.max(currentWeek, Number(targetMaxWeek) || currentWeek);
+        // =========================================================================
+        // 7. MODAL PREVIEW BUKTI NOTA
+        // =========================================================================
+        function openNotaModal(txId) {
+            const tx = localTx.find(t => t.id === txId);
+            if (!tx || !tx.nota) {
+                showToast("Bukti nota tidak ditemukan.", "error");
+                return;
+            }
+            document.getElementById('nota-modal-title').textContent = tx.description || "Bukti Nota Pengeluaran";
+            document.getElementById('nota-modal-date').textContent = `Tanggal: ${formatIndoDate(tx.dateStr)} • ${formatRupiah(tx.amount)}`;
+            const imgEl = document.getElementById('nota-modal-img');
+            const dlEl = document.getElementById('nota-modal-download');
+            imgEl.src = tx.nota;
+            dlEl.href = tx.nota;
+            dlEl.download = `Nota_${tx.dateStr || 'Kas'}.jpg`;
+
+            document.getElementById('nota-preview-modal').classList.remove('hidden');
+            document.getElementById('nota-preview-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeNotaModal() {
+            document.getElementById('nota-preview-modal').classList.add('hidden');
+            document.getElementById('nota-preview-modal').classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 8. KALKULASI KEUANGAN SISWA & SALDO GLOBAL
+        // =========================================================================
+        function getStudentFinancials(absen, totalWeeksToDisplay = currentWeek) {
             const student = STUDENTS.find(s => s.absen === absen);
             const studentTx = localTx
                 .filter(t => t.type === 'masuk' && Number(t.absen) === absen)
@@ -757,47 +1140,71 @@
             const weekDetails = [];
             let txIndex = 0;
             let currentTxRemaining = studentTx.length > 0 ? Number(studentTx[0].amount) : 0;
+            let currentTxDate = studentTx.length > 0 ? studentTx[0].dateStr : null;
 
-            for (let m = 1; m <= maxWeek; m++) {
+            for (let m = 1; m <= totalWeeksToDisplay; m++) {
                 let needed = TARIF_MINGGUAN;
-                let paidDateForThisWeek = null;
-                let partialPaid = 0;
+                let collectedForWeek = 0;
+                let lastDateUsed = null;
 
                 while (needed > 0 && txIndex < studentTx.length) {
                     if (currentTxRemaining >= needed) {
-                        partialPaid += needed;
+                        collectedForWeek += needed;
                         currentTxRemaining -= needed;
-                        paidDateForThisWeek = studentTx[txIndex].dateStr;
+                        lastDateUsed = currentTxDate;
                         needed = 0;
                         if (currentTxRemaining === 0) {
                             txIndex++;
-                            if (txIndex < studentTx.length) currentTxRemaining = Number(studentTx[txIndex].amount);
+                            if (txIndex < studentTx.length) {
+                                currentTxRemaining = Number(studentTx[txIndex].amount);
+                                currentTxDate = studentTx[txIndex].dateStr;
+                            }
                         }
                     } else {
-                        partialPaid += currentTxRemaining;
-                        needed -= currentTxRemaining;
+                        if (currentTxRemaining > 0) {
+                            collectedForWeek += currentTxRemaining;
+                            lastDateUsed = currentTxDate;
+                            needed -= currentTxRemaining;
+                        }
                         txIndex++;
-                        currentTxRemaining = txIndex < studentTx.length ? Number(studentTx[txIndex].amount) : 0;
+                        if (txIndex < studentTx.length) {
+                            currentTxRemaining = Number(studentTx[txIndex].amount);
+                            currentTxDate = studentTx[txIndex].dateStr;
+                        } else {
+                            currentTxRemaining = 0;
+                        }
                     }
                 }
 
-                if (needed === 0) {
-                    weekDetails.push({ status: 'paid', paid: true, dateStr: paidDateForThisWeek, amount: TARIF_MINGGUAN });
-                } else if (partialPaid > 0) {
-                    weekDetails.push({ status: 'partial', paid: false, dateStr: paidDateForThisWeek, amount: partialPaid });
+                if (collectedForWeek >= TARIF_MINGGUAN) {
+                    weekDetails.push({ status: 'paid', amount: collectedForWeek, dateStr: lastDateUsed });
+                } else if (collectedForWeek > 0) {
+                    weekDetails.push({ status: 'partial', amount: collectedForWeek, dateStr: lastDateUsed });
                 } else {
-                    weekDetails.push({ status: 'unpaid', paid: false, dateStr: null, amount: 0 });
+                    weekDetails.push({ status: 'unpaid', amount: 0, dateStr: null });
                 }
             }
 
-            const activeWeekDetails = weekDetails.slice(0, currentWeek);
-            const weeksNunggak = activeWeekDetails.filter(w => w.status !== 'paid').length;
-            const tunggakanNominal = -(Math.max(0, (currentWeek * TARIF_MINGGUAN) - totalBayar));
+            const activeWeeksSlice = weekDetails.slice(0, currentWeek);
+            const weeksNunggak = activeWeeksSlice.filter(w => w.status !== 'paid').length;
+            const totalWajibSampaiSekarang = currentWeek * TARIF_MINGGUAN;
+            const tunggakanNominal = Math.min(0, totalBayar - totalWajibSampaiSekarang);
+
             const studentDenda = localDenda.filter(d => Number(d.absen) === absen);
             const totalDendaUnpaid = studentDenda.filter(d => d.status === 'Unpaid').reduce((sum, d) => sum + Number(d.amount), 0);
             const totalDendaAll = studentDenda.reduce((sum, d) => sum + Number(d.amount), 0);
 
-            return { student, totalBayar, weeksNunggak, tunggakanNominal, weekDetails, studentTx, studentDenda, totalDendaUnpaid, totalDendaAll };
+            return {
+                student,
+                totalBayar,
+                weeksNunggak,
+                tunggakanNominal,
+                weekDetails,
+                studentTx,
+                studentDenda,
+                totalDendaUnpaid,
+                totalDendaAll
+            };
         }
 
         function calculateGlobalStats() {
@@ -808,6 +1215,9 @@
             return { totalKasMasuk, totalKeluar, totalTambahanLunas, uangSistem };
         }
 
+        // =========================================================================
+        // 9. RENDER UI COMPONENTS (PUBLIK & ADMIN)
+        // =========================================================================
         function renderAll() {
             renderStats();
             renderMatrix();
@@ -815,7 +1225,12 @@
             renderPengeluaranTable();
             renderBukuKasHarian();
             renderDbManager();
-            document.getElementById('input-saldo-fisik').value = saldoFisik;
+            renderHolidayWeeksUI();
+            updateMultiInputSummary();
+            const fisikInput = document.getElementById('input-saldo-fisik');
+            if (fisikInput && document.activeElement !== fisikInput) {
+                fisikInput.value = saldoFisik;
+            }
             lucide.createIcons();
         }
 
@@ -848,23 +1263,29 @@
                 return;
             }
 
-            const fin = getStudentFinancials(found.absen);
-            const isLunas = fin.weeksNunggak === 0;
+            const maxWeekDisplay = getMaxMatrixWeek();
+            const fin = getStudentFinancials(found.absen, maxWeekDisplay);
+            const isLunas = fin.tunggakanNominal >= 0;
             const badgeHtml = isLunas
                 ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-bold">Lunas (Aman)</span>`
                 : `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 border border-rose-500/30 text-xs font-bold">Nunggak ${fin.weeksNunggak} Mgg</span>`;
 
             const tunggakanDisplay = fin.tunggakanNominal === 0 ? "Rp 0" : formatRupiah(fin.tunggakanNominal, false);
-            const tunggakanColor = fin.tunggakanNominal === 0 ? "text-emerald-500" : (fin.tunggakanNominal === -5000 ? "text-amber-500" : "text-rose-500");
+            const tunggakanColor = fin.tunggakanNominal === 0 ? "text-emerald-500" : (fin.tunggakanNominal >= -5000 ? "text-amber-500" : "text-rose-500");
 
             const weekChips = fin.weekDetails.map((w, idx) => {
+                const mNum = idx + 1;
+                const tglMgg = getWeekStartDate(mNum);
+                const isCurrent = mNum === currentWeek;
+                const activeRing = isCurrent ? 'ring-2 ring-blue-400' : '';
+
                 if (w.status === 'paid') {
-                    return `<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 text-[11px] font-semibold">M${idx + 1}: ✓ (${formatShortDate(w.dateStr)})</span>`;
+                    return `<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 text-[11px] font-semibold ${activeRing}">M${mNum} (${tglMgg}): ✓ (${formatShortDate(w.dateStr)})</span>`;
                 }
                 if (w.status === 'partial') {
-                    return `<span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-semibold">M${idx + 1}: ${formatRupiah(w.amount)}</span>`;
+                    return `<span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-semibold ${activeRing}">M${mNum} (${tglMgg}): ${formatRupiah(w.amount, false)} (${formatShortDate(w.dateStr)})</span>`;
                 }
-                return `<span class="px-2 py-1 rounded-lg sub-surface text-[var(--text-muted)] text-[11px]">M${idx + 1}: Belum</span>`;
+                return `<span class="px-2 py-1 rounded-lg sub-surface text-[var(--text-muted)] text-[11px] ${activeRing}">M${mNum} (${tglMgg}): Belum</span>`;
             }).join('');
 
             const historyItems = [
@@ -873,7 +1294,7 @@
             ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             const historyHtml = historyItems.length > 0
-                ? historyItems.map(h => `<div class="flex items-center justify-between py-2 px-3 rounded-lg sub-surface text-xs"><div><span class="font-semibold text-[var(--text-main)]">${h.label}</span><span class="block text-[10px] text-[var(--text-muted)]">Tgl Setor: ${h.date}</span></div><span class="font-bold ${h.color}">${h.amount}</span></div>`).join('')
+                ? historyItems.map(h => `<div class="flex items-center justify-between py-2 px-3 rounded-lg sub-surface text-xs"><div><span class="font-semibold text-[var(--text-main)]">${h.label}</span><span class="block text-[10px] text-[var(--text-muted)]">Tgl Setor: ${formatIndoDate(h.date)}</span></div><span class="font-bold ${h.color}">${h.amount}</span></div>`).join('')
                 : `<p class="text-xs text-[var(--text-muted)] italic">Belum ada riwayat pembayaran.</p>`;
 
             resultContainer.innerHTML = `
@@ -881,7 +1302,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-table)] pb-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm">#${found.absen}</div>
-                            <div><h3 class="font-bold text-base">${found.nama}</h3><p class="text-xs text-[var(--text-muted)]">Absen ${found.absen} • Kelas X-4</p></div>
+                            <div><h3 class="font-bold text-base">${found.nama}</h3><p class="text-xs text-[var(--text-muted)]">Absen ${found.absen} • @tenfour.crew</p></div>
                         </div>
                         ${badgeHtml}
                     </div>
@@ -896,48 +1317,51 @@
             `;
         }
 
-        function renderMatrix(overrideMaxWeek = null) {
-            const maxWeekToShow = Math.max(currentWeek, Number(overrideMaxWeek) || currentWeek);
+        function renderMatrix() {
             const theadRow = document.getElementById('matrix-thead-row');
             const tbody = document.getElementById('matrix-tbody');
+            const maxWeekDisplay = getMaxMatrixWeek();
+
             let weekHeaders = '';
-            for (let m = 1; m <= maxWeekToShow; m++) {
-                weekHeaders += `
-                    <th class="py-2 px-1.5 text-center min-w-[50px] leading-tight">
-                        <span class="block">M${m}</span>
-                        <span class="block text-[9px] font-medium opacity-75">${getWeekStartDate(m)}</span>
-                    </th>
-                `;
+            for (let m = 1; m <= maxWeekDisplay; m++) {
+                const tglMgg = getWeekStartDate(m);
+                const isCurrent = m === currentWeek;
+                const activeHeaderStyle = isCurrent ? 'bg-blue-600/25 text-blue-300 border-b-2 border-b-blue-400' : '';
+                weekHeaders += `<th class="py-1.5 px-2 text-center min-w-[52px] leading-tight ${activeHeaderStyle}">
+                    <span class="block text-[11px] font-extrabold">M${m}</span>
+                    <span class="block text-[9px] font-semibold opacity-80">${tglMgg}</span>
+                </th>`;
             }
 
-            theadRow.innerHTML = `<th class="py-2.5 px-2.5 text-center w-10">Ab</th><th class="py-2.5 px-3 text-left min-w-[120px]">Nama Siswa</th><th class="py-2.5 px-3 text-right min-w-[80px]">Total</th><th class="py-2.5 px-3 text-right min-w-[85px]">Tunggakan</th>${weekHeaders}`;
+            theadRow.innerHTML = `<th class="py-2.5 px-2 text-center w-10">Ab</th><th class="py-2.5 px-3 text-left min-w-[115px]">Nama Siswa</th><th class="py-2.5 px-3 text-right min-w-[78px]">Total</th><th class="py-2.5 px-3 text-right min-w-[82px]">Tunggakan</th>${weekHeaders}`;
 
             tbody.innerHTML = STUDENTS.map(s => {
-                const fin = getStudentFinancials(s.absen, maxWeekToShow);
+                const fin = getStudentFinancials(s.absen, maxWeekDisplay);
                 let tunggakanText = "Rp 0", tunggakanClass = "text-emerald-500 font-bold";
                 if (fin.tunggakanNominal === -5000) { tunggakanText = "-5.000"; tunggakanClass = "text-amber-500 font-bold bg-amber-500/10"; }
                 else if (fin.tunggakanNominal < -5000) { tunggakanText = formatRupiah(fin.tunggakanNominal, false); tunggakanClass = "text-rose-500 font-bold bg-rose-500/10"; }
 
-                const weekCells = fin.weekDetails.map(w => {
+                const weekCells = fin.weekDetails.map((w, idx) => {
+                    const isCurrent = (idx + 1) === currentWeek;
+                    const activeColBg = isCurrent ? 'bg-blue-500/10' : '';
+
                     if (w.status === 'paid') {
-                        return `<td title="Lunas tgl ${w.dateStr}" class="py-1.5 px-1 text-center bg-emerald-500/10 leading-tight"><span class="block font-bold text-emerald-500 text-xs">✓</span><span class="block text-[9px] font-medium text-emerald-400/90">${formatShortDate(w.dateStr)}</span></td>`;
+                        return `<td title="Lunas tgl ${formatIndoDate(w.dateStr)}" class="py-1.5 px-1 text-center bg-emerald-500/10 leading-tight"><span class="block font-bold text-emerald-500 text-xs">✓</span><span class="block text-[9px] font-medium text-emerald-400/90">${formatShortDate(w.dateStr)}</span></td>`;
                     }
                     if (w.status === 'partial') {
-                        return `<td title="Bayar sebagian: ${formatRupiah(w.amount)}" class="py-1.5 px-1 text-center bg-amber-500/20 border-amber-500/40 leading-tight"><span class="block font-bold text-amber-400 text-[10px]">${formatRupiah(w.amount)}</span></td>`;
+                        return `<td title="Bayar sebagian ${formatRupiah(w.amount)} tgl ${formatIndoDate(w.dateStr)}" class="py-1.5 px-1 text-center bg-amber-500/15 leading-tight"><span class="block font-bold text-amber-400 text-[10px]">${formatRupiah(w.amount, false)}</span><span class="block text-[9px] font-medium text-amber-300/90">${formatShortDate(w.dateStr)}</span></td>`;
                     }
-                    return `<td class="py-1.5 px-1 text-center text-[var(--text-muted)] opacity-40">-</td>`;
+                    return `<td class="py-1.5 px-1 text-center text-[var(--text-muted)] opacity-50 ${activeColBg}">-</td>`;
                 }).join('');
 
-                return `<tr class="hover:bg-[var(--bg-sub)]/60 transition"><td class="py-2 px-2.5 text-center font-semibold text-[var(--text-muted)]">${s.absen}</td><td class="py-2 px-3 font-semibold">${s.nama}</td><td class="py-2 px-3 text-right font-semibold text-blue-400">${formatRupiah(fin.totalBayar, false)}</td><td class="py-2 px-3 text-right ${tunggakanClass}">${tunggakanText}</td>${weekCells}</tr>`;
+                return `<tr class="hover:bg-[var(--bg-sub)]/60 transition"><td class="py-2 px-2 text-center font-semibold text-[var(--text-muted)]">${s.absen}</td><td class="py-2 px-3 font-semibold">${s.nama}</td><td class="py-2 px-3 text-right font-semibold text-blue-400">${formatRupiah(fin.totalBayar, false)}</td><td class="py-2 px-3 text-right ${tunggakanClass}">${tunggakanText}</td>${weekCells}</tr>`;
             }).join('');
         }
 
         async function exportMatrixPNG() {
             const captureEl = document.getElementById('matrix-capture-area');
-            const exportMaxWeek = getMaxMatrixWeek();
-            renderMatrix(exportMaxWeek);
-            document.getElementById('matrix-export-date').textContent = `s.d. Minggu ke-${exportMaxWeek} • Dicetak: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}`;
-            showToast(`Memproses PNG sampai Minggu ke-${exportMaxWeek}...`, "info");
+            document.getElementById('matrix-export-date').textContent = `Dicetak: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+            showToast("Memproses gambar PNG...", "info");
             try {
                 const canvas = await html2canvas(captureEl, {
                     backgroundColor: '#0f172a', scale: 2, useCORS: true,
@@ -947,15 +1371,11 @@
                     }
                 });
                 const link = document.createElement('a');
-                link.download = `Matriks_Kas_X4_M${exportMaxWeek}.png`;
+                link.download = `Matriks_Kas_TenFourCrew_M${currentWeek}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 showToast("Matriks PNG berhasil diunduh!", "success");
-            } catch (err) {
-                showToast("Gagal mengekspor gambar PNG.", "error");
-            } finally {
-                renderMatrix(currentWeek);
-            }
+            } catch (err) { showToast("Gagal mengekspor gambar PNG.", "error"); }
         }
 
         function renderDendaTable() {
@@ -966,24 +1386,30 @@
             tbody.innerHTML = localDenda.map(item => {
                 const isPaid = item.status === 'Paid';
                 const statusBadge = isPaid ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-bold text-[11px]">Paid</span>` : `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 font-bold text-[11px]">Unpaid</span>`;
-                const adminActionCell = isAdminLoggedIn ? `<td class="py-2.5 px-3 text-center"><button onclick="toggleDendaStatus('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${isPaid ? 'bg-slate-700 text-slate-200' : 'bg-emerald-600 text-white'}">${isPaid ? 'Batalkan' : 'Lunasi'}</button></td>` : '';
-                return `<tr class="hover:bg-[var(--bg-sub)]/60"><td class="py-2.5 px-3 text-center font-semibold text-[var(--text-muted)]">${item.absen || '-'}</td><td class="py-2.5 px-4 font-semibold">${item.nama || 'Umum'}</td><td class="py-2.5 px-4 text-[var(--text-muted)]">${item.reason} <span class="text-[10px] opacity-60">(${item.dateStr})</span></td><td class="py-2.5 px-4 text-right font-bold text-amber-500">${formatRupiah(item.amount)}</td><td class="py-2.5 px-3 text-center">${statusBadge}</td>${adminActionCell}</tr>`;
+                const adminActionCell = isAdminLoggedIn ? `<td class="py-2.5 px-2.5 text-center"><button onclick="toggleDendaStatus('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${isPaid ? 'bg-slate-700 text-slate-200' : 'bg-emerald-600 text-white'}">${isPaid ? 'Batalkan' : 'Lunasi'}</button></td>` : '';
+                return `<tr class="hover:bg-[var(--bg-sub)]/60"><td class="py-2.5 px-2.5 text-center font-semibold text-[var(--text-muted)]">${item.absen || '-'}</td><td class="py-2.5 px-3 font-semibold">${item.nama || 'Umum'}</td><td class="py-2.5 px-3 text-[var(--text-muted)]">${item.reason} <span class="text-[10px] opacity-60">(${formatIndoDate(item.dateStr)})</span></td><td class="py-2.5 px-3 text-right font-bold text-amber-500 whitespace-nowrap">${formatRupiah(item.amount)}</td><td class="py-2.5 px-2.5 text-center">${statusBadge}</td>${adminActionCell}</tr>`;
             }).join('');
         }
 
-        async function toggleDendaStatus(id) {
+        function toggleDendaStatus(id) {
             const item = localDenda.find(d => d.id === id);
             if (!item) return;
             const newStatus = item.status === 'Paid' ? 'Unpaid' : 'Paid';
-            const ok = await pushToGAS('updateDendaStatus', { id, status: newStatus });
-            if (ok) showToast(`Status denda ${item.nama} -> ${newStatus}`, "success");
+            pushToGAS('updateDendaStatus', { id, status: newStatus }).then(ok => {
+                if (ok) showToast(`Status denda ${item.nama} -> ${newStatus}`, "success");
+            });
         }
 
         function renderPengeluaranTable() {
             const tbody = document.getElementById('pengeluaran-tbody');
             const keluarList = localTx.filter(t => t.type === 'keluar').sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
-            if (keluarList.length === 0) { tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-xs text-[var(--text-muted)]">Belum ada pengeluaran kas.</td></tr>`; return; }
-            tbody.innerHTML = keluarList.map(item => `<tr class="hover:bg-[var(--bg-sub)]/60"><td class="py-2.5 px-4 font-medium text-[var(--text-muted)]">${item.dateStr}</td><td class="py-2.5 px-4 font-semibold">${item.description}</td><td class="py-2.5 px-4 text-right font-bold text-rose-500">-${formatRupiah(item.amount)}</td></tr>`).join('');
+            if (keluarList.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-xs text-[var(--text-muted)]">Belum ada pengeluaran kas.</td></tr>`; return; }
+            tbody.innerHTML = keluarList.map(item => {
+                const notaBtn = item.nota
+                    ? `<button onclick="openNotaModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="receipt" class="w-3 h-3"></i><span>Nota</span></button>`
+                    : `<span class="text-xs text-[var(--text-muted)] opacity-50">-</span>`;
+                return `<tr class="hover:bg-[var(--bg-sub)]/60"><td class="py-2.5 px-3 font-medium text-[var(--text-muted)] whitespace-nowrap">${formatIndoDate(item.dateStr)}</td><td class="py-2.5 px-3 font-semibold">${item.description}</td><td class="py-2.5 px-2.5 text-center">${notaBtn}</td><td class="py-2.5 px-3 text-right font-bold text-rose-500 whitespace-nowrap">-${formatRupiah(item.amount)}</td></tr>`;
+            }).join('');
         }
 
         function renderBukuKasHarian() {
@@ -991,9 +1417,9 @@
             const allEvents = [
                 ...localTx.map(t => {
                     const st = t.absen ? STUDENTS.find(s => s.absen === Number(t.absen)) : null;
-                    return { dateStr: t.dateStr, timestamp: t.timestamp, kind: t.type, title: t.type === 'masuk' ? `Kas Masuk — #${t.absen} ${st ? st.nama : ''}` : `Pengeluaran Kas`, subtitle: t.description, amount: Number(t.amount) };
+                    return { id: t.id, nota: t.nota || '', dateStr: t.dateStr, timestamp: t.timestamp, kind: t.type, title: t.type === 'masuk' ? `Kas Masuk — #${t.absen} ${st ? st.nama : ''}` : `Pengeluaran Kas`, subtitle: t.description, amount: Number(t.amount) };
                 }),
-                ...localDenda.filter(d => d.status === 'Paid').map(d => ({ dateStr: d.dateStr, timestamp: d.timestamp, kind: 'tambahan', title: `Pemasukan Tambahan — ${d.nama || 'Umum'}`, subtitle: d.reason, amount: Number(d.amount) }))
+                ...localDenda.filter(d => d.status === 'Paid').map(d => ({ id: d.id, nota: '', dateStr: d.dateStr, timestamp: d.timestamp, kind: 'tambahan', title: `Pemasukan Tambahan — ${d.nama || 'Umum'}`, subtitle: d.reason, amount: Number(d.amount) }))
             ];
             const grouped = {};
             allEvents.forEach(ev => { if (!grouped[ev.dateStr]) grouped[ev.dateStr] = []; grouped[ev.dateStr].push(ev); });
@@ -1004,138 +1430,435 @@
                 const itemsHtml = grouped[date].map(ev => {
                     let badgeStyle = ev.kind === 'masuk' ? 'text-emerald-500' : (ev.kind === 'keluar' ? 'text-rose-500' : 'text-amber-500');
                     let amountText = ev.kind === 'keluar' ? `-${formatRupiah(ev.amount)}` : `+${formatRupiah(ev.amount)}`;
-                    return `<div class="flex items-center justify-between py-2.5 px-4 border-t border-[var(--border-table)]/60 text-xs sm:text-sm"><div><p class="font-semibold text-[var(--text-main)]">${ev.title}</p><p class="text-xs text-[var(--text-muted)]">${ev.subtitle}</p></div><span class="font-bold ${badgeStyle} whitespace-nowrap ml-3">${amountText}</span></div>`;
+                    const notaBadge = ev.nota ? `<button onclick="openNotaModal('${ev.id}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold"><i data-lucide="receipt" class="w-3 h-3"></i>Lihat Nota</button>` : '';
+                    return `<div class="flex items-start justify-between py-2.5 px-4 border-t border-[var(--border-table)]/60 text-xs sm:text-sm gap-3"><div><p class="font-semibold text-[var(--text-main)]">${ev.title}</p><p class="text-xs text-[var(--text-muted)]">${ev.subtitle}</p>${notaBadge}</div><span class="font-bold ${badgeStyle} whitespace-nowrap">${amountText}</span></div>`;
                 }).join('');
-                return `<div class="card-surface rounded-2xl overflow-hidden"><div class="px-4 py-2.5 sub-surface flex items-center justify-between"><span class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-emerald-500"></i>${date}</span><span class="text-[11px] text-[var(--text-muted)]">${grouped[date].length} transaksi</span></div><div>${itemsHtml}</div></div>`;
+                return `<div class="card-surface rounded-2xl overflow-hidden"><div class="px-4 py-2.5 sub-surface flex items-center justify-between"><span class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-emerald-500"></i>${formatIndoDate(date)}</span><span class="text-[11px] text-[var(--text-muted)]">${grouped[date].length} transaksi</span></div><div>${itemsHtml}</div></div>`;
             }).join('');
         }
 
+        // =========================================================================
+        // 10. TAB 3: MULTI-INPUT (DIPERBAIKI FOKUS, KOMPRESI NOTA & ENTER NAV)
+        // =========================================================================
         let multiInputRows = [];
+
+        function getDefaultInputDate() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
         function initMultiInputRows() {
-            const today = new Date().toISOString().split('T')[0];
-            multiInputRows = [{ id: 1, type: 'masuk', date: today, absen: '', nama: '', amount: 5000, note: 'Kas Mingguan' }];
+            const today = getDefaultInputDate();
+            multiInputRows = [{ id: 1, type: 'masuk', date: today, absen: '', nama: '', amount: 5000, note: 'Kas Mingguan', nota: '', notaName: '' }];
             renderMultiInputTable();
         }
+
         function addMultiInputRow() {
             const lastRow = multiInputRows[multiInputRows.length - 1];
-            const inheritedDate = lastRow ? lastRow.date : new Date().toISOString().split('T')[0];
+            const inheritedDate = lastRow && lastRow.date ? lastRow.date : getDefaultInputDate();
             const inheritedType = lastRow ? lastRow.type : 'masuk';
-            multiInputRows.push({ id: Date.now() + Math.random(), type: inheritedType, date: inheritedDate, absen: '', nama: '', amount: inheritedType === 'masuk' ? 5000 : '', note: inheritedType === 'masuk' ? 'Kas Mingguan' : '' });
+            const newId = Date.now() + Math.floor(Math.random() * 1000);
+
+            multiInputRows.push({
+                id: newId,
+                type: inheritedType,
+                date: inheritedDate,
+                absen: '',
+                nama: '',
+                amount: inheritedType === 'masuk' ? 5000 : '',
+                note: inheritedType === 'masuk' ? 'Kas Mingguan' : '',
+                nota: '',
+                notaName: ''
+            });
             renderMultiInputTable();
+            setTimeout(() => {
+                const target = document.getElementById(`mi-absen-${newId}`) || document.getElementById(`mi-nama-${newId}`);
+                if (target && !target.disabled) target.focus();
+            }, 30);
         }
+
         function removeMultiInputRow(id) {
-            if (multiInputRows.length <= 1) return;
+            if (multiInputRows.length <= 1) {
+                showToast("Minimal harus ada 1 baris input.", "info");
+                return;
+            }
             multiInputRows = multiInputRows.filter(r => r.id !== id);
             renderMultiInputTable();
         }
-        function updateMultiRowField(id, field, value) {
+
+        function updateMultiRowField(id, field, value, shouldRerender = false) {
             const row = multiInputRows.find(r => r.id === id);
             if (!row) return;
             row[field] = value;
-            if (field === 'absen') { const found = STUDENTS.find(s => s.absen === Number(value)); row.nama = found ? found.nama : ''; renderMultiInputTable(); }
-            if (field === 'type') { row.amount = value === 'masuk' ? 5000 : ''; row.note = value === 'masuk' ? 'Kas Mingguan' : ''; renderMultiInputTable(); }
+
+            if (field === 'absen') {
+                const absenNum = Number(value);
+                const found = STUDENTS.find(s => s.absen === absenNum);
+                const autoNama = found ? found.nama : '';
+                row.nama = autoNama;
+                const namaEl = document.getElementById(`mi-nama-${id}`);
+                if (namaEl && document.activeElement !== namaEl) {
+                    namaEl.value = autoNama;
+                }
+            }
+
+            if (field === 'type') {
+                if (value === 'masuk') {
+                    row.amount = 5000;
+                    if (!row.note) row.note = 'Kas Mingguan';
+                } else {
+                    if (row.amount === 5000) row.amount = '';
+                    if (row.note === 'Kas Mingguan') row.note = '';
+                }
+                if (shouldRerender) renderMultiInputTable();
+            }
+
+            updateMultiInputSummary();
         }
+
+        function updateMultiInputSummary() {
+            const el = document.getElementById('multi-input-summary');
+            if (!el) return;
+            let validCount = 0;
+            let totalNominal = 0;
+            multiInputRows.forEach(r => {
+                const amt = Number(r.amount) || 0;
+                if (amt > 0 && r.date) {
+                    validCount++;
+                    totalNominal += amt;
+                }
+            });
+            el.textContent = `${multiInputRows.length} baris (${validCount} valid • Total ${formatRupiah(totalNominal)})`;
+        }
+
+        function compressNotaFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxSide = 800;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height && width > maxSide) {
+                            height = Math.round((height * maxSide) / width);
+                            width = maxSide;
+                        } else if (height > maxSide) {
+                            width = Math.round((width * maxSide) / height);
+                            height = maxSide;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.68));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleMultiRowNota(id, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const row = multiInputRows.find(r => r.id === id);
+            if (!row) return;
+
+            try {
+                showToast("Mengompresi bukti nota...", "info");
+                const compressedDataUrl = await compressNotaFile(file);
+                row.nota = compressedDataUrl;
+                row.notaName = file.name;
+                renderMultiInputTable();
+                showToast("Bukti nota siap dilampirkan!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal memproses gambar nota.", "error");
+            } finally {
+                event.target.value = "";
+            }
+        }
+
+        function handleMultiRowEnter(e, id, field) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (field === 'absen') {
+                    const amtEl = document.getElementById(`mi-amount-${id}`);
+                    if (amtEl) { amtEl.focus(); amtEl.select(); }
+                } else if (field === 'nama') {
+                    const amtEl = document.getElementById(`mi-amount-${id}`);
+                    if (amtEl) { amtEl.focus(); amtEl.select(); }
+                } else if (field === 'amount') {
+                    const noteEl = document.getElementById(`mi-note-${id}`);
+                    if (noteEl) { noteEl.focus(); noteEl.select(); }
+                } else if (field === 'note') {
+                    const idx = multiInputRows.findIndex(r => r.id === id);
+                    if (idx === multiInputRows.length - 1) {
+                        addMultiInputRow();
+                    } else {
+                        const nextRow = multiInputRows[idx + 1];
+                        const nextInput = document.getElementById(`mi-absen-${nextRow.id}`) || document.getElementById(`mi-nama-${nextRow.id}`);
+                        if (nextInput && !nextInput.disabled) nextInput.focus();
+                    }
+                }
+            }
+        }
+
         function renderMultiInputTable() {
-            document.getElementById('multi-input-tbody').innerHTML = multiInputRows.map(row => `
-                <tr>
-                    <td class="p-1.5"><select onchange="updateMultiRowField(${row.id}, 'type', this.value)" class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-semibold"><option value="masuk" ${row.type === 'masuk' ? 'selected' : ''}>Kas Masuk</option><option value="keluar" ${row.type === 'keluar' ? 'selected' : ''}>Pengeluaran</option><option value="tambahan" ${row.type === 'tambahan' ? 'selected' : ''}>Pemasukan Tambahan</option></select></td>
-                    <td class="p-1.5"><input type="date" value="${row.date}" onchange="updateMultiRowField(${row.id}, 'date', this.value)" class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)]"></td>
-                    <td class="p-1.5"><input type="number" min="1" max="28" placeholder="1-28" value="${row.absen}" oninput="updateMultiRowField(${row.id}, 'absen', this.value)" ${row.type === 'keluar' ? 'disabled' : ''} class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)] text-center font-bold disabled:opacity-40"></td>
-                    <td class="p-1.5"><input type="text" placeholder="${row.type === 'keluar' ? 'Keperluan...' : 'Nama otomatis...'}" value="${row.nama}" onchange="updateMultiRowField(${row.id}, 'nama', this.value)" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-medium"></td>
-                    <td class="p-1.5"><input type="number" min="100" step="500" placeholder="5000" value="${row.amount}" onchange="updateMultiRowField(${row.id}, 'amount', this.value)" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-bold text-right"></td>
-                    <td class="p-1.5"><input type="text" placeholder="Catatan..." value="${row.note}" onchange="updateMultiRowField(${row.id}, 'note', this.value)" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)]"></td>
-                    <td class="p-1.5 text-center"><button onclick="removeMultiInputRow(${row.id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><i data-lucide="x" class="w-4 h-4"></i></button></td>
-                </tr>
-            `).join('');
+            const tbody = document.getElementById('multi-input-tbody');
+            tbody.innerHTML = multiInputRows.map(row => {
+                const isKeluar = row.type === 'keluar';
+                const notaControlHtml = isKeluar
+                    ? `<div class="flex flex-col items-center gap-1">
+                        <label class="px-2 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 text-[10px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                            <i data-lucide="camera" class="w-3 h-3"></i>
+                            <span>${row.nota ? 'Ganti' : 'Upload'}</span>
+                            <input type="file" accept="image/*" onchange="handleMultiRowNota(${row.id}, event)" class="hidden">
+                        </label>
+                        ${row.nota ? `<span class="text-[9px] text-emerald-400 font-semibold truncate max-w-[96px]">✓ ${row.notaName || 'Nota'}</span>` : ''}
+                       </div>`
+                    : `<span class="text-[10px] text-[var(--text-muted)] opacity-50">-</span>`;
+
+                return `
+                    <tr>
+                        <td class="p-1.5">
+                            <select id="mi-type-${row.id}" onchange="updateMultiRowField(${row.id}, 'type', this.value, true)" class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-semibold focus:outline-none focus:border-emerald-500">
+                                <option value="masuk" ${row.type === 'masuk' ? 'selected' : ''}>Kas Masuk</option>
+                                <option value="keluar" ${row.type === 'keluar' ? 'selected' : ''}>Pengeluaran</option>
+                                <option value="tambahan" ${row.type === 'tambahan' ? 'selected' : ''}>Pemasukan Tambahan</option>
+                            </select>
+                        </td>
+                        <td class="p-1.5">
+                            <input id="mi-date-${row.id}" type="date" value="${row.date}" onchange="updateMultiRowField(${row.id}, 'date', this.value, false)" class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <input id="mi-absen-${row.id}" type="number" min="1" max="28" placeholder="1-28" value="${row.absen}" oninput="updateMultiRowField(${row.id}, 'absen', this.value, false)" onkeydown="handleMultiRowEnter(event, ${row.id}, 'absen')" ${isKeluar ? 'disabled' : ''} class="w-full px-2 py-2 rounded-lg sub-surface border border-[var(--border-table)] text-center font-bold focus:outline-none focus:border-emerald-500 disabled:opacity-40">
+                        </td>
+                        <td class="p-1.5">
+                            <input id="mi-nama-${row.id}" type="text" placeholder="${isKeluar ? 'Keperluan...' : 'Nama otomatis...'}" value="${row.nama}" oninput="updateMultiRowField(${row.id}, 'nama', this.value, false)" onkeydown="handleMultiRowEnter(event, ${row.id}, 'nama')" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-medium focus:outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <input id="mi-amount-${row.id}" type="number" min="100" step="500" placeholder="5000" value="${row.amount}" oninput="updateMultiRowField(${row.id}, 'amount', this.value, false)" onkeydown="handleMultiRowEnter(event, ${row.id}, 'amount')" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)] font-bold text-right focus:outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <input id="mi-note-${row.id}" type="text" placeholder="Catatan..." value="${row.note}" oninput="updateMultiRowField(${row.id}, 'note', this.value, false)" onkeydown="handleMultiRowEnter(event, ${row.id}, 'note')" class="w-full px-2.5 py-2 rounded-lg sub-surface border border-[var(--border-table)] focus:outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5 text-center">${notaControlHtml}</td>
+                        <td class="p-1.5 text-center">
+                            <button type="button" onclick="removeMultiInputRow(${row.id})" title="Hapus baris" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            updateMultiInputSummary();
             lucide.createIcons();
         }
 
         async function submitAllMultiInput() {
-            const newTxBatch = [], newDendaBatch = [];
+            const btn = document.getElementById('btn-submit-multi');
+            const newTxBatch = [];
+            const newDendaBatch = [];
+
             for (const row of multiInputRows) {
                 const amt = Number(row.amount);
-                if (!row.date || !amt || amt <= 0) continue;
-                const ts = new Date(row.date).getTime() + newTxBatch.length + newDendaBatch.length;
+                if (!row.date || isNaN(amt) || amt <= 0) continue;
+
+                const ts = new Date(row.date + "T12:00:00").getTime() + newTxBatch.length + newDendaBatch.length;
+
                 if (row.type === 'masuk') {
                     const absenNum = Number(row.absen);
                     if (!absenNum || absenNum < 1 || absenNum > 28) continue;
-                    newTxBatch.push({ id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, timestamp: ts, dateStr: row.date, type: 'masuk', absen: absenNum, amount: amt, description: row.note.trim() || 'Kas Mingguan' });
+                    newTxBatch.push({
+                        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        timestamp: ts,
+                        dateStr: row.date,
+                        type: 'masuk',
+                        absen: absenNum,
+                        amount: amt,
+                        description: (row.note || '').trim() || 'Kas Mingguan',
+                        nota: ''
+                    });
                 } else if (row.type === 'keluar') {
-                    newTxBatch.push({ id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, timestamp: ts, dateStr: row.date, type: 'keluar', absen: null, amount: amt, description: (row.nama ? `${row.nama} - ` : '') + (row.note.trim() || 'Pengeluaran Kas') });
+                    newTxBatch.push({
+                        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        timestamp: ts,
+                        dateStr: row.date,
+                        type: 'keluar',
+                        absen: null,
+                        amount: amt,
+                        description: ((row.nama || '').trim() ? `${(row.nama || '').trim()} - ` : '') + ((row.note || '').trim() || 'Pengeluaran Kas'),
+                        nota: row.nota || ''
+                    });
                 } else if (row.type === 'tambahan') {
-                    newDendaBatch.push({ id: `dn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, timestamp: ts, dateStr: row.date, absen: row.absen ? Number(row.absen) : null, nama: row.nama.trim() || 'Umum', amount: amt, reason: row.note.trim() || 'Pemasukan Tambahan', status: 'Paid' });
+                    newDendaBatch.push({
+                        id: `dn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        timestamp: ts,
+                        dateStr: row.date,
+                        absen: row.absen ? Number(row.absen) : null,
+                        nama: (row.nama || '').trim() || 'Umum',
+                        amount: amt,
+                        reason: (row.note || '').trim() || 'Pemasukan Tambahan',
+                        status: 'Paid'
+                    });
                 }
             }
+
             const totalSaved = newTxBatch.length + newDendaBatch.length;
-            if (totalSaved === 0) { showToast("Tidak ada baris valid!", "error"); return; }
+            if (totalSaved === 0) {
+                showToast("Tidak ada baris valid! Pastikan Tanggal, Absen (1-28) & Nominal terisi.", "error");
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>MENYIMPAN...</span>`;
+                lucide.createIcons();
+            }
+
             const ok = await pushToGAS('batchInsert', { transaksi: newTxBatch, denda: newDendaBatch });
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>SIMPAN SEMUA KE GOOGLE SHEETS</span>`;
+                lucide.createIcons();
+            }
+
             if (ok) {
-                showToast(`${totalSaved} transaksi disimpan ke Google Sheets!`, "success");
+                showToast(`${totalSaved} transaksi berhasil disimpan ke Google Sheets!`, "success");
                 initMultiInputRows();
             }
         }
 
         async function updateSaldoFisik() {
             const val = Number(document.getElementById('input-saldo-fisik').value);
-            if (isNaN(val) || val < 0) { showToast("Nominal tidak valid.", "error"); return; }
+            if (isNaN(val) || val < 0) {
+                showToast("Nominal uang fisik tidak valid.", "error");
+                return;
+            }
             const ok = await pushToGAS('updateSaldoFisik', { saldoFisik: val });
             if (ok) showToast(`Uang fisik diupdate menjadi ${formatRupiah(val)}`, "success");
         }
 
+        function renderHolidayWeeksUI() {
+            const container = document.getElementById('holiday-weeks-list');
+            if (!container) return;
+            if (holidayWeeks.length === 0) {
+                container.innerHTML = `<span class="text-[11px] text-[var(--text-muted)] italic">Belum ada minggu libur yang di-skip.</span>`;
+                return;
+            }
+            const sorted = [...holidayWeeks].sort();
+            container.innerHTML = sorted.map(iso => `
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-semibold">
+                    <span>Mgg ${formatShortDate(iso)}</span>
+                    <button type="button" onclick="removeHolidayWeek('${iso}')" title="Hapus minggu libur" class="hover:text-rose-400 ml-0.5 font-bold">×</button>
+                </span>
+            `).join('');
+        }
+
+        async function addHolidayWeek() {
+            const rawDate = document.getElementById('input-holiday-date').value;
+            if (!rawDate) {
+                showToast("Pilih salah satu tanggal di minggu yang libur!", "error");
+                return;
+            }
+            const mondayIso = toMondayIso(rawDate);
+            if (holidayWeeks.includes(mondayIso)) {
+                showToast("Minggu tersebut sudah ditandai libur.", "info");
+                return;
+            }
+            holidayWeeks.push(mondayIso);
+            holidayWeeks.sort();
+            localStorage.setItem('kas_x4_holiday_weeks', JSON.stringify(holidayWeeks));
+            recalculateWeekSchedule(getMaxMatrixWeek());
+            renderAll();
+            document.getElementById('input-holiday-date').value = "";
+            const ok = await pushToGAS('updateHolidayWeeks', { holidayWeeks });
+            if (ok) showToast(`Minggu tgl ${formatShortDate(mondayIso)} di-skip sebagai libur!`, "success");
+        }
+
+        async function removeHolidayWeek(mondayIso) {
+            holidayWeeks = holidayWeeks.filter(h => h !== mondayIso);
+            localStorage.setItem('kas_x4_holiday_weeks', JSON.stringify(holidayWeeks));
+            recalculateWeekSchedule(getMaxMatrixWeek());
+            renderAll();
+            const ok = await pushToGAS('updateHolidayWeeks', { holidayWeeks });
+            if (ok) showToast("Minggu libur dibatalkan.", "info");
+        }
+
         function exportExcel4Sheets() {
-            const wb = XLSX.utils.book_new();
-            const stats = calculateGlobalStats();
-            const maxWeekExcel = getMaxMatrixWeek();
+            try {
+                const wb = XLSX.utils.book_new();
+                const stats = calculateGlobalStats();
+                const maxWeekExcel = getMaxMatrixWeek();
 
-            const sheet1 = STUDENTS.map(s => {
-                const fin = getStudentFinancials(s.absen, maxWeekExcel);
-                const row = { "Absen": s.absen, "Nama Siswa": s.nama, "Total Bayar": fin.totalBayar, "Tunggakan": fin.tunggakanNominal };
-                fin.weekDetails.forEach((w, idx) => {
-                    const label = `M${idx + 1} (${getWeekStartDate(idx + 1)})`;
-                    if (w.status === 'paid') row[label] = `Lunas (${w.dateStr})`;
-                    else if (w.status === 'partial') row[label] = `Kurang (${formatRupiah(w.amount)})`;
-                    else row[label] = "Belum";
+                const sheet1 = STUDENTS.map(s => {
+                    const fin = getStudentFinancials(s.absen, maxWeekExcel);
+                    const row = { "Absen": s.absen, "Nama Siswa": s.nama, "Total Bayar": fin.totalBayar, "Tunggakan": fin.tunggakanNominal };
+                    fin.weekDetails.forEach((w, idx) => {
+                        const label = `M${idx + 1} (${getWeekStartDate(idx + 1)})`;
+                        if (w.status === 'paid') row[label] = `Lunas (${formatIndoDate(w.dateStr)})`;
+                        else if (w.status === 'partial') row[label] = `Kurang (${formatRupiah(w.amount)})`;
+                        else row[label] = (idx + 1 > currentWeek) ? "Minggu Ekstra" : "Belum";
+                    });
+                    return row;
                 });
-                return row;
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), "Matriks_Kas");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), "Matriks_Kas");
 
-            const sheetCheckbox = STUDENTS.map(s => {
-                const fin = getStudentFinancials(s.absen, maxWeekExcel);
-                const row = { "Absen": s.absen, "Nama Siswa": s.nama, "Total Bayar": fin.totalBayar };
-                fin.weekDetails.forEach((w, idx) => {
-                    row[`M${idx + 1} (${getWeekStartDate(idx + 1)})`] = w.status === 'paid';
+                const sheetBoolean = STUDENTS.map(s => {
+                    const fin = getStudentFinancials(s.absen, maxWeekExcel);
+                    const row = { "Absen": s.absen, "Nama Siswa": s.nama };
+                    fin.weekDetails.forEach((w, idx) => {
+                        const label = `M${idx + 1} (${getWeekStartDate(idx + 1)})`;
+                        row[label] = w.status === 'paid';
+                    });
+                    row["Total Bayar"] = fin.totalBayar;
+                    row["Tunggakan"] = fin.tunggakanNominal;
+                    return row;
                 });
-                return row;
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetCheckbox), "Checklist_Boolean");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetBoolean), "Checklist_Boolean");
 
-            const sheet2 = [...localTx].sort((a, b) => b.timestamp - a.timestamp).map(t => {
-                const st = t.absen ? STUDENTS.find(s => s.absen === Number(t.absen)) : null;
-                return { "Tanggal": t.dateStr, "Tipe": t.type === 'masuk' ? 'Kas Masuk' : 'Pengeluaran', "Absen": t.absen || '-', "Nama Siswa": st ? st.nama : '-', "Keterangan": t.description, "Nominal": t.type === 'masuk' ? Number(t.amount) : -Number(t.amount) };
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2.length ? sheet2 : [{ Info: "Kosong" }]), "Buku_Kas_Harian");
+                const sheet2 = [...localTx].sort((a, b) => b.timestamp - a.timestamp).map(t => {
+                    const st = t.absen ? STUDENTS.find(s => s.absen === Number(t.absen)) : null;
+                    return { "Tanggal": formatIndoDate(t.dateStr), "Tipe": t.type === 'masuk' ? 'Kas Masuk' : 'Pengeluaran', "Absen": t.absen || '-', "Nama Siswa": st ? st.nama : '-', "Keterangan": t.description, "Ada Nota": t.nota ? "Ya" : "Tidak", "Nominal": t.type === 'masuk' ? Number(t.amount) : -Number(t.amount) };
+                });
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2.length ? sheet2 : [{ Info: "Kosong" }]), "Buku_Kas_Harian");
 
-            const sheet3 = localDenda.map(d => ({ "Tanggal": d.dateStr, "Absen": d.absen || '-', "Nama": d.nama, "Keterangan / Alasan": d.reason, "Nominal": Number(d.amount), "Status": d.status }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3.length ? sheet3 : [{ Info: "Kosong" }]), "Pemasukan_Tambahan");
+                const sheet3 = localDenda.map(d => ({ "Tanggal": formatIndoDate(d.dateStr), "Absen": d.absen || '-', "Nama": d.nama, "Keterangan / Alasan": d.reason, "Nominal": Number(d.amount), "Status": d.status }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3.length ? sheet3 : [{ Info: "Kosong" }]), "Pemasukan_Tambahan");
 
-            const sheet4 = [
-                { "Kategori": "Total Kas Masuk Siswa", "Nominal (Rp)": stats.totalKasMasuk },
-                { "Kategori": "Total Tambahan Lunas (Paid)", "Nominal (Rp)": stats.totalTambahanLunas },
-                { "Kategori": "Total Pengeluaran", "Nominal (Rp)": stats.totalKeluar },
-                { "Kategori": "Saldo Akhir Seharusnya (Uang Sistem)", "Nominal (Rp)": stats.uangSistem },
-                { "Kategori": "Uang Fisik di Laci", "Nominal (Rp)": saldoFisik }
-            ];
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet4), "Ringkasan_Total");
-            XLSX.writeFile(wb, `Laporan_Kas_X4_${new Date().toISOString().split('T')[0]}.xlsx`);
-            showToast("File Excel (termasuk sheet Boolean Checkbox) diunduh!", "success");
+                const sheet4 = [
+                    { "Kategori": "Total Kas Masuk Siswa", "Nominal (Rp)": stats.totalKasMasuk },
+                    { "Kategori": "Total Tambahan Lunas (Paid)", "Nominal (Rp)": stats.totalTambahanLunas },
+                    { "Kategori": "Total Pengeluaran", "Nominal (Rp)": stats.totalKeluar },
+                    { "Kategori": "Saldo Akhir Seharusnya (Uang Sistem)", "Nominal (Rp)": stats.uangSistem },
+                    { "Kategori": "Uang Fisik di Laci", "Nominal (Rp)": saldoFisik }
+                ];
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet4), "Ringkasan_Total");
+
+                XLSX.writeFile(wb, `Laporan_Kas_TenFourCrew_${new Date().toISOString().split('T')[0]}.xlsx`);
+                showToast("File Excel (.xlsx) berhasil diunduh!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal membuat file Excel.", "error");
+            }
         }
 
         function backupJSON() {
-            const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), localTx, localDenda, saldoFisik }, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), localTx, localDenda, saldoFisik, holidayWeeks }, null, 2)], { type: "application/json" });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `Backup_Kas_X4_${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `Backup_Kas_TenFourCrew_${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             showToast("Backup JSON diunduh!", "success");
         }
@@ -1149,8 +1872,8 @@
                     const parsed = JSON.parse(e.target.result);
                     if (!Array.isArray(parsed.localTx) || !Array.isArray(parsed.localDenda)) throw new Error("Format salah");
                     openConfirmModal("Restore Database JSON?", "Timpa seluruh isi Google Sheets dengan file backup ini?", async () => {
-                        const ok = await pushToGAS('restoreAll', { localTx: parsed.localTx, localDenda: parsed.localDenda, saldoFisik: Number(parsed.saldoFisik) || 0 });
-                        if (ok) showToast("Database dipulihkan!", "success");
+                        const ok = await pushToGAS('restoreAll', { localTx: parsed.localTx, localDenda: parsed.localDenda, saldoFisik: Number(parsed.saldoFisik) || 0, holidayWeeks: Array.isArray(parsed.holidayWeeks) ? parsed.holidayWeeks : [] });
+                        if (ok) showToast("Database berhasil dipulihkan!", "success");
                     });
                 } catch (err) { showToast("File JSON tidak valid!", "error"); }
                 finally { event.target.value = ""; }
@@ -1158,24 +1881,28 @@
             reader.readAsText(file);
         }
 
+        // =========================================================================
+        // 11. TAB 4: EDIT & REVISI (DATABASE MANAGER)
+        // =========================================================================
         function renderDbManager() {
             const tbody = document.getElementById('db-manager-tbody');
             const combined = [
                 ...localTx.map(t => {
                     const st = t.absen ? STUDENTS.find(s => s.absen === Number(t.absen)) : null;
-                    return { id: t.id, source: 'tx', timestamp: t.timestamp, dateStr: t.dateStr, typeLabel: t.type === 'masuk' ? 'Kas Masuk' : 'Keluar', badgeClass: t.type === 'masuk' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500', title: t.type === 'masuk' ? `#${t.absen} ${st ? st.nama : ''} — ${t.description}` : t.description, amount: Number(t.amount) };
+                    return { id: t.id, nota: t.nota || '', source: 'tx', timestamp: t.timestamp, dateStr: t.dateStr, typeLabel: t.type === 'masuk' ? 'Kas Masuk' : 'Keluar', badgeClass: t.type === 'masuk' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500', title: t.type === 'masuk' ? `#${t.absen} ${st ? st.nama : ''} — ${t.description}` : t.description, amount: Number(t.amount) };
                 }),
-                ...localDenda.map(d => ({ id: d.id, source: 'denda', timestamp: d.timestamp, dateStr: d.dateStr, typeLabel: 'Tambahan', badgeClass: 'bg-amber-500/15 text-amber-500', title: `${d.nama} (${d.status}) — ${d.reason}`, amount: Number(d.amount) }))
+                ...localDenda.map(d => ({ id: d.id, nota: '', source: 'denda', timestamp: d.timestamp, dateStr: d.dateStr, typeLabel: 'Tambahan', badgeClass: 'bg-amber-500/15 text-amber-500', title: `${d.nama} (${d.status}) — ${d.reason}`, amount: Number(d.amount) }))
             ].sort((a, b) => b.timestamp - a.timestamp);
 
-            if (combined.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-[var(--text-muted)]">Database kosong.</td></tr>`; return; }
+            if (combined.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-[var(--text-muted)]">Database kosong.</td></tr>`; return; }
             tbody.innerHTML = combined.map(item => `
                 <tr class="hover:bg-[var(--bg-sub)]/60">
-                    <td class="py-2.5 px-4 text-[var(--text-muted)] font-medium">${item.dateStr}</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${item.badgeClass}">${item.typeLabel}</span></td>
-                    <td class="py-2.5 px-4 font-semibold">${item.title}</td>
-                    <td class="py-2.5 px-4 text-right font-bold">${formatRupiah(item.amount)}</td>
-                    <td class="py-2.5 px-3 text-center"><div class="flex items-center justify-center gap-1.5"><button onclick="openEditModal('${item.id}', '${item.source}')" class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-500 text-xs font-semibold">Edit</button><button onclick="deleteDbRecord('${item.id}', '${item.source}')" class="px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-500 text-xs font-semibold">Hapus</button></div></td>
+                    <td class="py-2.5 px-3 text-[var(--text-muted)] font-medium whitespace-nowrap">${formatIndoDate(item.dateStr)}</td>
+                    <td class="py-2.5 px-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${item.badgeClass}">${item.typeLabel}</span></td>
+                    <td class="py-2.5 px-3 font-semibold">${item.title}</td>
+                    <td class="py-2.5 px-2.5 text-center">${item.nota ? `<button onclick="openNotaModal('${item.id}')" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">Lihat</button>` : '-'}</td>
+                    <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${formatRupiah(item.amount)}</td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex items-center justify-center gap-1.5"><button onclick="openEditModal('${item.id}', '${item.source}')" class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-500 text-xs font-semibold">Edit</button><button onclick="deleteDbRecord('${item.id}', '${item.source}')" class="px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-500 text-xs font-semibold">Hapus</button></div></td>
                 </tr>
             `).join('');
         }
@@ -1191,10 +1918,12 @@
             document.getElementById('edit-modal').classList.remove('hidden');
             document.getElementById('edit-modal').classList.add('flex');
         }
+
         function closeEditModal() {
             document.getElementById('edit-modal').classList.add('hidden');
             document.getElementById('edit-modal').classList.remove('flex');
         }
+
         async function saveEditTransaction(e) {
             e.preventDefault();
             const id = document.getElementById('edit-tx-id').value;
@@ -1204,12 +1933,13 @@
             const amount = Number(document.getElementById('edit-tx-amount').value);
             closeEditModal();
             const ok = await pushToGAS('editRecord', { id, source, dateStr, desc, amount });
-            if (ok) showToast("Perubahan disimpan!", "success");
+            if (ok) showToast("Perubahan berhasil disimpan!", "success");
         }
+
         function deleteDbRecord(id, source) {
             openConfirmModal("Hapus Transaksi?", "Data akan dihapus permanen dari Google Sheets.", async () => {
                 const ok = await pushToGAS('deleteRecord', { id, source });
-                if (ok) showToast("Transaksi dihapus!", "success");
+                if (ok) showToast("Transaksi berhasil dihapus!", "success");
             });
         }
     </script>
